@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master Dagang Non Buku — Katalog, Harga Zonasi (Z1–Z13) & Spesifikasi</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- SheetJS (xlsx) & JSZip untuk membaca file Excel & mengekstrak gambar Place-in-Cell secara client-side -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              950: '#090f24',
+              900: '#0f172a',
+              800: '#1e3a8a',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              50:  '#eff6ff',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    /* Custom scrollbar untuk tabel & modal */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .glass-header {
+      background: linear-gradient(135deg, #090f24 0%, #0f172a 45%, #1e3a8a 100%);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Hidden File Input untuk Upload / Sync Excel (.xlsx) -->
+  <input type="file" id="excel-file-input" accept=".xlsx,.xls" class="hidden" />
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER EXECUTIVE                                                  -->
+  <!-- ===================================================================== -->
+  <header class="glass-header text-white shadow-xl border-b border-blue-900/60 sticky top-0 z-40">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+        
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-950/50 border border-blue-400/30 shrink-0">
+            <i data-lucide="layers" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                MASTER DAGANG NON BUKU
+              </h1>
+              <span id="dataset-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                Sample Katalog Aktif
+              </span>
+            </div>
+            <p class="text-xs text-blue-200/90 mt-0.5">
+              Sistem Pencarian Katalog, Harga Zonasi (Z1–Z13), Dimensi &amp; Spesifikasi Teknis
+            </p>
+          </div>
+        </div>
+
+        <!-- Global Quick Actions -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <!-- Sync / Upload Excel Button -->
+          <button onclick="triggerExcelUpload()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md shadow-emerald-950/30 transition active:scale-[0.98] cursor-pointer">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Upload / Sync Excel (.xlsx)</span>
+          </button>
+
+          <!-- Export Button -->
+          <div class="relative inline-block">
+            <button onclick="toggleExportMenu()" id="btn-export-menu" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition cursor-pointer">
+              <i data-lucide="download" class="w-4 h-4 text-blue-300"></i>
+              <span>Export</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-75"></i>
+            </button>
+            <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-white text-slate-800 shadow-2xl border border-slate-200 py-1.5 z-50">
+              <button onclick="exportFilteredData('xlsx')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-blue-50 flex items-center gap-2.5 text-slate-700">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                <div>
+                  <div>Export Excel (.xlsx)</div>
+                  <div class="text-[10px] font-normal text-slate-400">Hasil filter + semua harga zona</div>
+                </div>
+              </button>
+              <button onclick="exportFilteredData('csv')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-blue-50 flex items-center gap-2.5 text-slate-700 border-t border-slate-100">
+                <i data-lucide="file-text" class="w-4 h-4 text-blue-600"></i>
+                <div>
+                  <div>Export CSV (.csv)</div>
+                  <div class="text-[10px] font-normal text-slate-400">Format tabel ringan</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Keranjang Penawaran / RAB Cepat Button -->
+          <button onclick="toggleRabDrawer(true)" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white border border-blue-400/30 shadow-md transition relative cursor-pointer">
+            <i data-lucide="calculator" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Simulasi RAB</span>
+            <span id="rab-count-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950">0</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SMART SYNC BANNER (UNTUK MEMUAT FULL 1.967 ITEM & 1.214 GAMBAR XLSX)   -->
+  <!-- ===================================================================== -->
+  <div id="sync-guide-banner" class="bg-gradient-to-r from-blue-50 via-indigo-50 to-emerald-50 border-b border-blue-200/80">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+      <div class="flex items-start sm:items-center gap-2.5 text-xs text-slate-700">
+        <div class="w-7 h-7 rounded-lg bg-blue-600/10 text-blue-700 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <span class="font-bold text-slate-900">Mode Pratinjau Aktif:</span> Menampilkan sampel representatif dari ke-13 kategori. Klik
+          <button onclick="triggerExcelUpload()" class="font-bold text-blue-700 underline hover:text-blue-900 cursor-pointer">Muat File <code>base non buku.xlsx</code></button>
+          untuk mengimpor seluruh <strong>1.967+ produk</strong> beserta ekstraksi otomatis <strong>1.214 foto produk</strong> langsung di browser (100% lokal &amp; privat).
+        </div>
+      </div>
+      <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+        <button onclick="triggerExcelUpload()" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+          Pilih File .xlsx
+        </button>
+        <button onclick="document.getElementById('sync-guide-banner').classList.add('hidden')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60" title="Tutup banner">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT CONTAINER                                                -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+    <!-- 1. KARTU RINGKASAN KPI (SUMMARY CARDS) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: Total Produk -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm hover:shadow-md transition flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Katalog Produk</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <h2 id="kpi-total-items" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0</h2>
+            <span id="kpi-filtered-note" class="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">Semua item</span>
+          </div>
+          <p id="kpi-subtext-source" class="text-[11px] text-slate-500 mt-1">Siap sinkronisasi 1.967 baris Excel</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+          <i data-lucide="package" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <!-- KPI 2: Kategori & Sub-Kategori -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm hover:shadow-md transition flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Klasifikasi &amp; Merek</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <h2 id="kpi-categories" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">13</h2>
+            <span class="text-xs font-semibold text-slate-600">Kategori Utama</span>
+          </div>
+          <p id="kpi-brands-suppliers" class="text-[11px] text-slate-500 mt-1">0 Sub-Kategori • 0 Merek</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+          <i data-lucide="folder-tree" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <!-- KPI 3: Kelengkapan Gambar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm hover:shadow-md transition flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Kelengkapan Foto</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <h2 id="kpi-with-image" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 tabular-nums">0</h2>
+            <span id="kpi-image-pct" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">0%</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Ekstraksi otomatis Place-in-Cell</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+          <i data-lucide="image" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <!-- KPI 4: Zona Aktif Terpilih -->
+      <div class="bg-gradient-to-br from-slate-900 to-blue-950 text-white rounded-2xl p-4 sm:p-5 shadow-md border border-blue-800/60 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-300">Zona Harga Aktif (Inc. PPN)</span>
+          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/30 text-blue-200 border border-blue-400/30">Z1 – Z13</span>
+        </div>
+        <div class="mt-2 flex items-center gap-2">
+          <select id="active-zone-select" onchange="onZoneChange(this.value)" class="w-full bg-white/10 hover:bg-white/15 text-white font-bold text-sm rounded-xl px-3 py-2 border border-white/20 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer">
+            <option value="1" class="text-slate-900">Zona 1 (Basis / Pulau Jawa)</option>
+            <option value="2" class="text-slate-900">Zona 2</option>
+            <option value="3" class="text-slate-900">Zona 3</option>
+            <option value="4" class="text-slate-900">Zona 4</option>
+            <option value="5" class="text-slate-900">Zona 5</option>
+            <option value="6" class="text-slate-900">Zona 6 (Menengah)</option>
+            <option value="7" class="text-slate-900">Zona 7</option>
+            <option value="8" class="text-slate-900">Zona 8</option>
+            <option value="9" class="text-slate-900">Zona 9</option>
+            <option value="10" class="text-slate-900">Zona 10</option>
+            <option value="11" class="text-slate-900">Zona 11</option>
+            <option value="12" class="text-slate-900">Zona 12</option>
+            <option value="13" class="text-slate-900">Zona 13 (Terjauh / 3T)</option>
+          </select>
+        </div>
+        <p id="kpi-avg-price" class="text-[11px] text-blue-200/80 mt-2 truncate">Rata-rata harga zona aktif: Rp 0</p>
+      </div>
+    </section>
+
+    <!-- 2. PANEL PENCARIAN & FILTER MULTI-DIMENSI -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 space-y-4">
+      
+      <!-- Baris 1: Search Input + Quick Toggles -->
+      <div class="flex flex-col lg:flex-row gap-3">
+        <!-- Search Box -->
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input 
+            type="text" 
+            id="search-input" 
+            placeholder="Cari Nama Barang, SKU (mis. 1712113001), Spesifikasi Teknis, Merek (SiDU, Olympic, dll.), atau Suplier..."
+            class="w-full pl-11 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
+          />
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+            <i data-lucide="x-circle" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Filter Gambar Segmented Control -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80 shrink-0 self-start lg:self-auto">
+          <button onclick="setImageFilter('all')" id="img-filter-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition cursor-pointer">
+            Semua Foto
+          </button>
+          <button onclick="setImageFilter('with')" id="img-filter-with" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="image" class="w-3.5 h-3.5 text-emerald-600"></i>
+            Ada Gambar
+          </button>
+          <button onclick="setImageFilter('without')" id="img-filter-without" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            Tanpa Gambar
+          </button>
+        </div>
+
+        <!-- Toggle Advanced Filters & Reset -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="toggleAdvancedFilters()" id="btn-toggle-filters" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/70 text-slate-700 border border-slate-200 transition cursor-pointer">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blue-600"></i>
+            <span>Filter Lanjutan</span>
+            <span id="active-filter-count" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-blue-600 text-white">0</span>
+          </button>
+          <button onclick="resetAllFilters()" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition cursor-pointer" title="Reset semua filter">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Baris 2: Category Quick Chips (13 Kategori) -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="category-chips-container">
+        <!-- Diisi dinamis oleh JS -->
+      </div>
+
+      <!-- Baris 3: Dropdown Multi-Dimensi (Collapsible / Default Terbuka di Desktop) -->
+      <div id="advanced-filters-panel" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-2 border-t border-slate-100">
+        <!-- Kategori -->
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Kategori</label>
+          <select id="filter-kategori" onchange="onCategoryDropdownChange()" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <option value="">Semua Kategori</option>
+          </select>
+        </div>
+
+        <!-- Sub Kategori -->
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Sub Kategori</label>
+          <select id="filter-subkategori" onchange="applyFilters()" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <option value="">Semua Sub Kategori</option>
+          </select>
+        </div>
+
+        <!-- Merek -->
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Merek / Brand</label>
+          <select id="filter-merek" onchange="applyFilters()" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <option value="">Semua Merek</option>
+          </select>
+        </div>
+
+        <!-- Suplier / Principal -->
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Suplier / Principal</label>
+          <select id="filter-suplier" onchange="applyFilters()" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <option value="">Semua Suplier &amp; Principal</option>
+          </select>
+        </div>
+
+        <!-- Program Khusus (Revit / SR) -->
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Program / Jenjang</label>
+          <select id="filter-program" onchange="applyFilters()" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <option value="">Semua Program &amp; Jenjang</option>
+            <option value="REVIT_PAUD">Revit PAUD</option>
+            <option value="REVIT_SD">Revit SD</option>
+            <option value="REVIT_SMP">Revit SMP</option>
+            <option value="REVIT_SMA">Revit SMA</option>
+            <option value="SR_SD">SR SD</option>
+            <option value="SR_SMPA">SR SMP/A</option>
+          </select>
+        </div>
+
+        <!-- Rentang Harga Zona Aktif -->
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Rentang Harga (<span id="label-price-zone">Z1</span>)</label>
+          <div class="flex items-center gap-1.5">
+            <input type="number" id="filter-price-min" oninput="debouncedApplyFilters()" placeholder="Min" class="w-1/2 rounded-xl bg-slate-50 border border-slate-200 px-2.5 py-2 text-xs text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+            <span class="text-slate-400 text-xs">-</span>
+            <input type="number" id="filter-price-max" oninput="debouncedApplyFilters()" placeholder="Max" class="w-1/2 rounded-xl bg-slate-50 border border-slate-200 px-2.5 py-2 text-xs text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 3. TOOLBAR HASIL, PENGURUTAN & MODE TAMPILAN -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl border border-slate-200/90 shadow-sm">
+      <div class="flex items-center flex-wrap gap-2 text-xs text-slate-600">
+        <span>Menampilkan</span>
+        <strong id="showing-range" class="text-slate-900 font-bold">0–0</strong>
+        <span>dari</span>
+        <strong id="total-filtered-count" class="text-blue-700 font-extrabold">0</strong>
+        <span>produk</span>
+        <span class="hidden md:inline text-slate-300">|</span>
+        <span class="hidden md:inline-flex items-center gap-1 text-slate-500">
+          Harga utama: <strong id="toolbar-zone-label" class="text-slate-800">Zona 1</strong>
+        </span>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-2.5">
+        <!-- Sort Dropdown -->
+        <div class="flex items-center gap-1.5">
+          <label for="sort-select" class="text-xs text-slate-500 hidden sm:inline">Urutkan:</label>
+          <select id="sort-select" onchange="applyFilters()" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <option value="default">Urutan Katalog (Default)</option>
+            <option value="name-asc">Nama Barang (A → Z)</option>
+            <option value="name-desc">Nama Barang (Z → A)</option>
+            <option value="price-asc">Harga Zona Aktif (Termurah)</option>
+            <option value="price-desc">Harga Zona Aktif (Termahal)</option>
+            <option value="sku-asc">SKU (Terkecil)</option>
+            <option value="image-first">Prioritas Ada Gambar</option>
+          </select>
+        </div>
+
+        <!-- Per Page -->
+        <select id="per-page-select" onchange="changePerPage(this.value)" class="rounded-xl bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600" title="Jumlah item per halaman">
+          <option value="25">25 / hal</option>
+          <option value="50" selected>50 / hal</option>
+          <option value="100">100 / hal</option>
+        </select>
+
+        <!-- View Mode Switcher (Table vs Grid) -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <button onclick="setViewMode('table')" id="btn-view-table" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition cursor-pointer" title="Tampilan Tabel">
+            <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
+            <span>Tabel</span>
+          </button>
+          <button onclick="setViewMode('grid')" id="btn-view-grid" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer" title="Tampilan Kartu Visual">
+            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+            <span>Kartu</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. AREA TAMPILAN KATALOG (TABLE VIEW & GRID VIEW) -->
+    <section id="catalog-container" class="min-h-[420px]">
+      
+      <!-- TABLE VIEW -->
+      <div id="table-view-wrapper" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-slate-200 text-[11px] uppercase tracking-wider font-bold border-b border-slate-800">
+                <th class="py-3.5 px-3 text-center w-12">No</th>
+                <th class="py-3.5 px-3 text-center w-20">Foto</th>
+                <th class="py-3.5 px-3 w-36">SKU</th>
+                <th class="py-3.5 px-3 min-w-[260px]">Nama Barang &amp; Merek</th>
+                <th class="py-3.5 px-3 min-w-[170px]">Kategori &amp; Sub</th>
+                <th class="py-3.5 px-3 w-28">Satuan / Oplah</th>
+                <th class="py-3.5 px-4 text-right bg-blue-950/90 text-blue-200 min-w-[155px]">
+                  Harga <span id="th-active-zone" class="text-amber-300">Zona 1</span>
+                </th>
+                <th class="py-3.5 px-3 text-right min-w-[180px] hidden xl:table-cell">Perbandingan Z1 / Z6 / Z13</th>
+                <th class="py-3.5 px-3 text-center w-36">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-table-body" class="divide-y divide-slate-100 text-xs">
+              <!-- Baris produk dirender secara dinamis -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- GRID CARD VIEW -->
+      <div id="grid-view-wrapper" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- Kartu produk dirender secara dinamis -->
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-sm">
+        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="search-x" class="w-8 h-8"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">Tidak ada produk yang cocok</h3>
+        <p class="text-xs text-slate-500 max-w-md mx-auto mt-1.5">
+          Coba ubah kata kunci pencarian, pilih kategori lain, atau klik tombol reset untuk menampilkan kembali seluruh katalog produk.
+        </p>
+        <button onclick="resetAllFilters()" class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          Reset Semua Filter
+        </button>
+      </div>
+
+    </section>
+
+    <!-- 5. PAGINATION CONTROLS -->
+    <section id="pagination-bar" class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl border border-slate-200/90 shadow-sm">
+      <div class="text-xs text-slate-500">
+        Halaman <strong id="current-page-label" class="text-slate-900">1</strong> dari <strong id="total-pages-label" class="text-slate-900">1</strong>
+      </div>
+      <div id="pagination-buttons" class="flex items-center flex-wrap gap-1.5">
+        <!-- Tombol halaman dirender oleh JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="bg-white border-t border-slate-200 mt-10 py-4 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
+    <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>
+        <strong class="text-slate-700">Master Dagang Non Buku</strong> &mdash; Dashboard Katalog Produk, Matriks Harga Zonasi (Z1–Z13) &amp; Spesifikasi Teknis.
+      </div>
+      <div class="text-[11px] text-slate-400">
+        Mendukung ekstraksi gambar <em>Place-in-Cell</em> Excel (.xlsx) langsung di browser tanpa unggah ke server.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DETAIL PRODUK & MATRIKS HARGA 13 ZONA                           -->
+  <!-- ===================================================================== -->
+  <div id="product-detail-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+      
+      <!-- Modal Header -->
+      <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="modal-sku-badge" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-600 text-white shrink-0">SKU</span>
+          <h3 id="modal-title" class="text-sm sm:text-base font-bold truncate">Detail Produk</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="addCurrentModalProductToRab()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition cursor-pointer">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            <span>+ Simulasi RAB</span>
+          </button>
+          <button onclick="closeProductModal()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div id="modal-body-content" class="p-5 sm:p-6 overflow-y-auto space-y-6">
+        <!-- Diisi secara dinamis oleh openProductModal(id) -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LIGHTBOX ZOOM GAMBAR                                                  -->
+  <!-- ===================================================================== -->
+  <div id="image-lightbox" onclick="closeLightbox()" class="hidden fixed inset-0 z-[60] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out">
+    <div class="relative max-w-3xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+      <button onclick="closeLightbox()" class="absolute -top-11 right-0 text-white/80 hover:text-white flex items-center gap-1.5 text-xs font-semibold bg-white/10 px-3 py-1.5 rounded-full cursor-pointer">
+        <span>Tutup</span>
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <img id="lightbox-img" src="" alt="Preview Produk" class="max-h-[78vh] w-auto rounded-2xl bg-white p-3 shadow-2xl object-contain" />
+      <p id="lightbox-caption" class="text-white text-xs sm:text-sm font-semibold mt-3 text-center bg-slate-900/80 px-4 py-2 rounded-xl border border-white/10"></p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DRAWER SIMULASI RAB / KERANJANG PENAWARAN                             -->
+  <!-- ===================================================================== -->
+  <div id="rab-drawer-backdrop" onclick="toggleRabDrawer(false)" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs transition-opacity"></div>
+  <aside id="rab-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl border-l border-slate-200 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2.5">
+        <i data-lucide="calculator" class="w-5 h-5 text-amber-400"></i>
+        <div>
+          <h3 class="text-sm font-bold">Simulasi RAB &amp; Penawaran</h3>
+          <p class="text-[11px] text-slate-300">Hitung total estimasi berdasarkan Zona</p>
+        </div>
+      </div>
+      <button onclick="toggleRabDrawer(false)" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Zone Selector inside Drawer -->
+    <div class="px-5 py-3 bg-blue-50 border-b border-blue-100 flex items-center justify-between gap-3 shrink-0">
+      <span class="text-xs font-bold text-blue-950">Zona Perhitungan:</span>
+      <select id="rab-zone-select" onchange="onZoneChange(this.value)" class="rounded-lg bg-white border border-blue-200 px-2.5 py-1.5 text-xs font-bold text-blue-900 focus:outline-none">
+        <option value="1">Zona 1</option>
+        <option value="2">Zona 2</option>
+        <option value="3">Zona 3</option>
+        <option value="4">Zona 4</option>
+        <option value="5">Zona 5</option>
+        <option value="6">Zona 6</option>
+        <option value="7">Zona 7</option>
+        <option value="8">Zona 8</option>
+        <option value="9">Zona 9</option>
+        <option value="10">Zona 10</option>
+        <option value="11">Zona 11</option>
+        <option value="12">Zona 12</option>
+        <option value="13">Zona 13</option>
+      </select>
+    </div>
+
+    <!-- Drawer Items List -->
+    <div id="rab-items-list" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <!-- Items rendered here -->
+    </div>
+
+    <!-- Drawer Footer Summary -->
+    <div class="p-5 bg-slate-50 border-t border-slate-200 space-y-3 shrink-0">
+      <div class="flex items-center justify-between text-xs text-slate-600">
+        <span>Total Item / Kuantitas</span>
+        <strong id="rab-total-qty" class="text-slate-900">0 item (0 qty)</strong>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Estimasi (Inc. PPN)</span>
+        <span id="rab-grand-total" class="text-lg font-extrabold text-blue-700 tabular-nums">Rp 0</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="copyRabSummary()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition cursor-pointer">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          Salin Ringkasan
+        </button>
+        <button onclick="exportRabExcel()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+          Export RAB (.xlsx)
+        </button>
+      </div>
+      <button onclick="clearRab()" class="w-full text-center text-[11px] font-semibold text-rose-600 hover:underline pt-1 cursor-pointer">
+        Kosongkan Daftar RAB
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- LOADING OVERLAY UNTUK PARSING EXCEL BESAR & EKSTRAKSI GAMBAR          -->
+  <!-- ===================================================================== -->
+  <div id="loading-overlay" class="hidden fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border border-slate-200 space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
+        <i data-lucide="loader-2" class="w-8 h-8 animate-spin"></i>
+      </div>
+      <div>
+        <h3 id="loading-title" class="text-base font-extrabold text-slate-900">Memproses File Excel...</h3>
+        <p id="loading-subtitle" class="text-xs text-slate-500 mt-1">Membaca struktur data dan mengekstrak gambar produk...</p>
+      </div>
+      <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+        <div id="loading-progress-bar" class="bg-blue-600 h-full rounded-full transition-all duration-300" style="width: 15%"></div>
+      </div>
+      <p id="loading-detail" class="text-[11px] font-mono text-slate-400">Menyiapkan parser...</p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. SAMPLE DATASET AKURAT (MENCAKUP SELURUH 13 KATEGORI BASE NON BUKU)
+    // =========================================================================
+    const INITIAL_SAMPLE_DATA = [
+      {
+        id: 1,
+        sku: "1712113001",
+        kategori: "Alat Tulis",
+        subKategori: "Kertas HVS",
+        subSubKategori: "Kertas HVS 70 gsm",
+        namaBarang: "Kertas HVS SiDU F4 70 gsm (1 Rim / 500 Lembar)",
+        spesifikasi: "Ukuran F4 (215 x 330 mm), Gramatur 70 gsm, Tingkat keputihan tinggi (TRUTONE Technology), Isi 500 lembar per rim, Cocok untuk cetak dokumen kantor, fotokopi, laser & inkjet printer.",
+        merek: "SIDU",
+        suplier: "PT Indah Kiat Pulp & Paper Tbk",
+        principal: "APP Sinar Mas",
+        uom: "Rim",
+        oplah: 5,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "Semua Jenjang",
+        revitPaud: "Ya", revitSd: "Ya", revitSmp: "Ya", revitSma: "Ya", srSd: "Ya", srSmpa: "Ya",
+        prices: [54500, 56000, 57500, 59000, 61000, 63500, 66000, 69000, 72500, 76000, 81000, 87000, 95000],
+        dimProd: { berat: 2.48, p: 33, l: 21.5, t: 5 },
+        dimPack: { berat: 12.6, p: 34, l: 23, t: 26, beratKonversi: 12.6 },
+        imageUrl: null
+      },
+      {
+        id: 2,
+        sku: "1712113002",
+        kategori: "Alat Tulis",
+        subKategori: "Kertas HVS",
+        subSubKategori: "Kertas HVS 75 gsm",
+        namaBarang: "Kertas HVS SiDU A4 75 gsm (1 Rim / 500 Lembar)",
+        spesifikasi: "Ukuran A4 (210 x 297 mm), Gramatur 75 gsm, Permukaan halus dan rata, hasil cetak tajam & bebas macet (anti-jam), isi 500 lembar/rim.",
+        merek: "SIDU",
+        suplier: "PT Indah Kiat Pulp & Paper Tbk",
+        principal: "APP Sinar Mas",
+        uom: "Rim",
+        oplah: 5,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "Semua Jenjang",
+        revitPaud: "Ya", revitSd: "Ya", revitSmp: "Ya", revitSma: "Ya", srSd: "Ya", srSmpa: "Ya",
+        prices: [51500, 53000, 54500, 56000, 58000, 60000, 62500, 65500, 68500, 72000, 77000, 83000, 90500],
+        dimProd: { berat: 2.34, p: 29.7, l: 21, t: 5.2 },
+        dimPack: { berat: 11.9, p: 31, l: 22.5, t: 27, beratKonversi: 11.9 },
+        imageUrl: null
+      },
+      {
+        id: 3,
+        sku: "1712113003",
+        kategori: "Alat Tulis",
+        subKategori: "Kertas HVS",
+        subSubKategori: "Kertas HVS 80 gsm",
+        namaBarang: "Kertas HVS SiDU A3 80 gsm (1 Rim / 500 Lembar)",
+        spesifikasi: "Ukuran A3 (297 x 420 mm), Gramatur 80 gsm, Ketebalan optimal untuk cetak gambar teknik, poster, dan dokumen laporan resmi. Isi 500 lembar.",
+        merek: "SIDU",
+        suplier: "PT Indah Kiat Pulp & Paper Tbk",
+        principal: "APP Sinar Mas",
+        uom: "Rim",
+        oplah: 5,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "SMP / SMA / SMK",
+        revitPaud: "", revitSd: "", revitSmp: "Ya", revitSma: "Ya", srSd: "", srSmpa: "Ya",
+        prices: [108000, 111000, 114000, 117500, 121000, 125500, 130000, 136000, 142000, 149000, 158000, 169000, 184000],
+        dimProd: { berat: 4.98, p: 42, l: 29.7, t: 5.5 },
+        dimPack: { berat: 25.2, p: 43.5, l: 31, t: 28.5, beratKonversi: 25.2 },
+        imageUrl: null
+      },
+      {
+        id: 4,
+        sku: "1821011004",
+        kategori: "Mebel / Furnitur",
+        subKategori: "Meja & Kursi Siswa",
+        subSubKategori: "Set Meja Kursi Tunggal",
+        namaBarang: "Set Meja dan Kursi Siswa Tunggal Rangka Besi (SD/SMP/SMA)",
+        spesifikasi: "Meja: 60 x 45 x 75 cm, Top table MDF/Multiplex lapis HPL anti gores, laci plat besi perforated, rangka pipa besi hollow powder coating. Kursi: 40 x 40 x 45/80 cm ergonomis dengan sandaran plywood finishing HPL.",
+        merek: "OLYMPIC",
+        suplier: "PT Cahaya Sakti Furintraco",
+        principal: "Olympic Furniture Group",
+        uom: "Set",
+        oplah: 1,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "SD / SMP / SMA",
+        revitPaud: "", revitSd: "Ya", revitSmp: "Ya", revitSma: "Ya", srSd: "Ya", srSmpa: "Ya",
+        prices: [875000, 905000, 935000, 970000, 1010000, 1055000, 1105000, 1160000, 1220000, 1290000, 1375000, 1480000, 1620000],
+        dimProd: { berat: 14.5, p: 60, l: 45, t: 75 },
+        dimPack: { berat: 15.8, p: 65, l: 50, t: 45, beratKonversi: 24.4 },
+        imageUrl: null
+      },
+      {
+        id: 5,
+        sku: "1821022011",
+        kategori: "Mebel / Furnitur",
+        subKategori: "Lemari Arsip & Buku",
+        subSubKategori: "Lemari Besi Pintu Kaca",
+        namaBarang: "Lemari Arsip Besi 2 Pintu Kaca Geser (Swing/Sliding)",
+        spesifikasi: "Dimensi 90 x 40 x 185 cm, Bahan plat baja cold-rolled tebal 0.7 mm, finishing powder coating anti karat, 4 rak ambalan dapat diatur ketinggiannya, dilengkapi kunci pengaman.",
+        merek: "EXPO",
+        suplier: "PT Expo Prima Furnitur",
+        principal: "Expo Office Furniture",
+        uom: "Unit",
+        oplah: 1,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "Semua Jenjang",
+        revitPaud: "Ya", revitSd: "Ya", revitSmp: "Ya", revitSma: "Ya", srSd: "Ya", srSmpa: "Ya",
+        prices: [2450000, 2520000, 2600000, 2690000, 2790000, 2900000, 3020000, 3150000, 3300000, 3480000, 3690000, 3950000, 4290000],
+        dimProd: { berat: 42.0, p: 90, l: 40, t: 185 },
+        dimPack: { berat: 44.5, p: 94, l: 12, t: 189, beratKonversi: 44.5 },
+        imageUrl: null
+      },
+      {
+        id: 6,
+        sku: "1931011001",
+        kategori: "TIK",
+        subKategori: "Interactive Flat Panel",
+        subSubKategori: "Smartboard 75 Inch 4K",
+        namaBarang: "Interactive Flat Panel (IFP) 75 Inch 4K UHD Android & OPS Ready",
+        spesifikasi: "Layar 75 Inch 4K UHD (3840x2160) Anti-Glare Tempered Glass 4mm, Multi-touch 20 titik, OS Android 13 RAM 8GB/ROM 128GB, Kamera 48MP & 8-Array Mic terintegrasi, Wi-Fi 6, termasuk Standing Bracket Mobile.",
+        merek: "VIEWSONIC",
+        suplier: "PT Nusantara Edukasi Teknologi",
+        principal: "ViewSonic Indonesia",
+        uom: "Unit",
+        oplah: 1,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "SD / SMP / SMA",
+        revitPaud: "", revitSd: "Ya", revitSmp: "Ya", revitSma: "Ya", srSd: "Ya", srSmpa: "Ya",
+        prices: [38500000, 39100000, 39800000, 40500000, 41300000, 42200000, 43200000, 44300000, 45500000, 46900000, 48500000, 50400000, 52800000],
+        dimProd: { berat: 51.0, p: 171, l: 9, t: 102 },
+        dimPack: { berat: 64.0, p: 186, l: 22, t: 114, beratKonversi: 77.7 },
+        imageUrl: null
+      },
+      {
+        id: 7,
+        sku: "1931021008",
+        kategori: "TIK",
+        subKategori: "Laptop & Chromebook",
+        subSubKategori: "Laptop Pendidikan TKDN",
+        namaBarang: "Laptop Pendidikan Core i5 RAM 16GB SSD 512GB Win 11 Pro (TKDN)",
+        spesifikasi: "Prosesor Intel Core i5 Generasi ke-12/13, RAM 16GB DDR4, Storage 512GB NVMe SSD, Layar 14 Inch FHD IPS Anti-Glare, Wi-Fi 6, Bluetooth 5.2, Baterai 50Wh, Windows 11 Pro Education, Sertifikat TKDN + BMP > 40%.",
+        merek: "AXIOO",
+        suplier: "PT Tera Data Indonusa Tbk",
+        principal: "Axioo Indonesia",
+        uom: "Unit",
+        oplah: 1,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "SD / SMP / SMA",
+        revitPaud: "", revitSd: "Ya", revitSmp: "Ya", revitSma: "Ya", srSd: "Ya", srSmpa: "Ya",
+        prices: [9450000, 9600000, 9750000, 9920000, 1010000, 10300000, 10520000, 10760000, 11020000, 11300000, 11620000, 11980000, 12450000],
+        dimProd: { berat: 1.45, p: 32.3, l: 21.9, t: 1.8 },
+        dimPack: { berat: 2.4, p: 44, l: 28, t: 8, beratKonversi: 2.4 },
+        imageUrl: null
+      },
+      {
+        id: 8,
+        sku: "2041011002",
+        kategori: "Alat Peraga",
+        subKategori: "APE PAUD & TK",
+        subSubKategori: "Balok Unit Kayu",
+        namaBarang: "APE Balok Unit Kayu Natural 100 Keping (Standar SNI PAUD)",
+        spesifikasi: "Material kayu pinus/mahoni oven kering halus bebas serpihan, finishing water-based non-toxic bersertifikat SNI ISO 8124, berisi 100 keping berbagai bentuk geometri lengkap dengan kotak penyimpanan kayu.",
+        merek: "EDUKIDO",
+        suplier: "CV Kreasi Edukasi Nusantara",
+        principal: "Edukido Indonesia",
+        uom: "Set",
+        oplah: 1,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "PAUD / TK",
+        revitPaud: "Ya", revitSd: "", revitSmp: "", revitSma: "", srSd: "", srSmpa: "",
+        prices: [685000, 705000, 725000, 748000, 772000, 798000, 825000, 855000, 890000, 930000, 975000, 1030000, 1100000],
+        dimProd: { berat: 6.2, p: 42, l: 32, t: 14 },
+        dimPack: { berat: 6.8, p: 44, l: 34, t: 16, beratKonversi: 6.8 },
+        imageUrl: null
+      },
+      {
+        id: 9,
+        sku: "2042031015",
+        kategori: "Alat Peraga",
+        subKategori: "Laboratorium IPA",
+        subSubKategori: "Mikroskop Binokuler",
+        namaBarang: "Mikroskop Binokuler Elektrik LED Pembelajaran Biologi",
+        spesifikasi: "Kepala binokuler miring 30° dapat diputar 360°, Lensa okuler WF10x/18mm, 4 Lensa objektif akromatik (4x, 10x, 40x S, 100x S Oil), Meja preparat mekanik double layer, Iluminasi LED dengan pengatur intensitas.",
+        merek: "YAZUMI",
+        suplier: "PT Alat Peraga Sains Indonesia",
+        principal: "Yazumi Optical",
+        uom: "Unit",
+        oplah: 1,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "SMP / SMA",
+        revitPaud: "", revitSd: "", revitSmp: "Ya", revitSma: "Ya", srSd: "", srSmpa: "Ya",
+        prices: [3450000, 3530000, 3610000, 3700000, 3800000, 3910000, 4030000, 4160000, 4300000, 4460000, 4640000, 4850000, 5120000],
+        dimProd: { berat: 3.8, p: 28, l: 19, t: 36 },
+        dimPack: { berat: 4.9, p: 34, l: 25, t: 43, beratKonversi: 6.1 },
+        imageUrl: null
+      },
+      {
+        id: 10,
+        sku: "2151011003",
+        kategori: "Alat Kesehatan",
+        subKategori: "Perlengkapan UKS",
+        subSubKategori: "Tempat Tidur Periksa",
+        namaBarang: "Tempat Tidur Periksa Pasien UKS (Examination Bed) + Footstep",
+        spesifikasi: "Rangka pipa besi finishing powder coating putih, matras busa high-density tebal 6 cm lapis kulit sintetis waterproof, bagian kepala dapat diatur kemiringannya hingga 45°, dilengkapi tangga pijakan (footstep).",
+        merek: "ONEMED",
+        suplier: "PT Jayamas Medica Industri Tbk",
+        principal: "OneMed Healthcare",
+        uom: "Set",
+        oplah: 1,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "Semua Jenjang",
+        revitPaud: "Ya", revitSd: "Ya", revitSmp: "Ya", revitSma: "Ya", srSd: "Ya", srSmpa: "Ya",
+        prices: [1950000, 2020000, 2090000, 2170000, 2260000, 2360000, 2470000, 2590000, 2720000, 2870000, 3050000, 3260000, 3520000],
+        dimProd: { berat: 24.0, p: 185, l: 65, t: 75 },
+        dimPack: { berat: 26.5, p: 188, l: 68, t: 22, beratKonversi: 46.8 },
+        imageUrl: null
+      },
+      {
+        id: 11,
+        sku: "2261011001",
+        kategori: "Pakaian dan Seragam",
+        subKategori: "Seragam Sekolah",
+        subSubKategori: "Setelan Seragam SD/SMP/SMA",
+        namaBarang: "Paket Seragam Sekolah Nasional Lengkap (Kemeja Oxford + Celana/Rok Drill)",
+        spesifikasi: "Bahan kemeja Katun Oxford grade A tidak menerawang lengkap bordir badge & bendera, celana/rok bahan American Drill tebal dan nyaman dipakai, jahitan ganda rapi tersedia berbagai ukuran.",
+        merek: "SERAGAM",
+        suplier: "PT Tekstil Sandang Nusantara",
+        principal: "Seragam Nasional",
+        uom: "Set",
+        oplah: 1,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "SD / SMP / SMA",
+        revitPaud: "", revitSd: "Ya", revitSmp: "Ya", revitSma: "Ya", srSd: "Ya", srSmpa: "Ya",
+        prices: [185000, 190000, 195000, 201000, 207000, 214000, 221000, 229000, 238000, 248000, 260000, 274000, 292000],
+        dimProd: { berat: 0.55, p: 32, l: 25, t: 4 },
+        dimPack: { berat: 0.6, p: 34, l: 26, t: 5, beratKonversi: 0.7 },
+        imageUrl: null
+      },
+      {
+        id: 12,
+        sku: "2371011005",
+        kategori: "Elektronik",
+        subKategori: "Pendingin Ruangan",
+        subSubKategori: "AC Split Inverter 1 PK",
+        namaBarang: "AC Split Standard Low Watt 1 PK R32 + Paket Pipa & Jasa Pasang",
+        spesifikasi: "Kapasitas pendinginan 9.000 BTU/h, Daya listrik 735 Watt, Refrigeran ramah lingkungan R32, Evaporator Gold Fin anti karat, termasuk pipa tembaga 3m, kabel kontrol, bracket outdoor, dan instalasi.",
+        merek: "SHARP",
+        suplier: "PT Elektronik Mitra Sejahtera",
+        principal: "Sharp Electronics Indonesia",
+        uom: "Unit",
+        oplah: 1,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "Semua Jenjang",
+        revitPaud: "Ya", revitSd: "Ya", revitSmp: "Ya", revitSma: "Ya", srSd: "Ya", srSmpa: "Ya",
+        prices: [4350000, 4450000, 4560000, 4680000, 4810000, 4950000, 5100000, 5270000, 5450000, 5660000, 5900000, 6180000, 6520000],
+        dimProd: { berat: 29.0, p: 80, l: 20, t: 29 },
+        dimPack: { berat: 32.5, p: 86, l: 35, t: 56, beratKonversi: 32.5 },
+        imageUrl: null
+      },
+      {
+        id: 13,
+        sku: "2481011002",
+        kategori: "Tools/Perkakas",
+        subKategori: "Perkakas Bengkel",
+        subSubKategori: "Tool Box Set Mekanik",
+        namaBarang: "Mechanic Tool Kit Set 108 Pcs Chrome Vanadium Heavy Duty",
+        spesifikasi: "108 buah perkakas bengkel lengkap (kunci sok 1/4 & 1/2 inch, ratchet handle, kunci ring pas, obeng presisi, tang kombinasi) bahan Baja Chrome Vanadium (Cr-V) anti karat dalam koper blow-mold kokoh.",
+        merek: "TEKIRO",
+        suplier: "PT Altama Surya Anugerah",
+        principal: "Tekiro Corporation",
+        uom: "Set",
+        oplah: 1,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "SMP / SMA / SMK",
+        revitPaud: "", revitSd: "", revitSmp: "Ya", revitSma: "Ya", srSd: "", srSmpa: "Ya",
+        prices: [1420000, 1455000, 1490000, 1530000, 1575000, 1625000, 1680000, 1740000, 1810000, 1890000, 1980000, 2090000, 2220000],
+        dimProd: { berat: 6.4, p: 38, l: 28, t: 9 },
+        dimPack: { berat: 6.8, p: 40, l: 30, t: 11, beratKonversi: 6.8 },
+        imageUrl: null
+      },
+      {
+        id: 14,
+        sku: "2591011007",
+        kategori: "Mechanical & Electrical",
+        subKategori: "Kelistrikan & Genset",
+        subSubKategori: "Stabilizer Voltage AVR",
+        namaBarang: "Automatic Voltage Regulator (Stabilizer) Servo Motor 5000 VA",
+        spesifikasi: "Kapasitas 5000 VA / 5 kVA, Input 140V–240V AC, Output presisi 220V ± 2%, Sistem Servo Motor dengan gulungan tembaga murni, proteksi overload, over-voltage, dan short-circuit.",
+        merek: "MATSUNAGA",
+        suplier: "PT Daya Listrik Mandiri",
+        principal: "Matsunaga Electric",
+        uom: "Unit",
+        oplah: 1,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "Semua Jenjang",
+        revitPaud: "", revitSd: "Ya", revitSmp: "Ya", revitSma: "Ya", srSd: "Ya", srSmpa: "Ya",
+        prices: [2350000, 2410000, 2475000, 2545000, 2620000, 2705000, 2800000, 2905000, 3020000, 3150000, 3300000, 3480000, 3700000],
+        dimProd: { berat: 16.5, p: 32, l: 24, t: 28 },
+        dimPack: { berat: 17.8, p: 36, l: 28, t: 32, beratKonversi: 17.8 },
+        imageUrl: null
+      },
+      {
+        id: 15,
+        sku: "2610111004",
+        kategori: "Alat/Bahan Kebersihan",
+        subKategori: "Tempat Sampah",
+        subSubKategori: "Tempat Sampah Pilah 3 Warna",
+        namaBarang: "Tempat Sampah Pilah 3 Warna (Organik, Anorganik, B3) Kapasitas 3 x 50 Liter",
+        spesifikasi: "Material HDPE murni tahan cuaca UV outdoor/indoor, terdiri dari 3 tong terpisah kapasitas masing-masing 50 liter lengkap dengan tiang penyangga besi galvanis powder coating dan stiker edukasi pilah sampah.",
+        merek: "KRISBOW",
+        suplier: "PT Kawan Lama Sejahtera",
+        principal: "Kawan Lama Group",
+        uom: "Set",
+        oplah: 1,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "Semua Jenjang",
+        revitPaud: "Ya", revitSd: "Ya", revitSmp: "Ya", revitSma: "Ya", srSd: "Ya", srSmpa: "Ya",
+        prices: [1680000, 1730000, 1785000, 1845000, 1910000, 1985000, 2070000, 2165000, 2270000, 2390000, 2530000, 2700000, 2910000],
+        dimProd: { berat: 13.2, p: 115, l: 42, t: 95 },
+        dimPack: { berat: 14.5, p: 118, l: 45, t: 55, beratKonversi: 48.6 },
+        imageUrl: null
+      },
+      {
+        id: 16,
+        sku: "2711111003",
+        kategori: "Alat Rumah Tangga",
+        subKategori: "Dispenser Air",
+        subSubKategori: "Dispenser Galon Bawah",
+        namaBarang: "Dispenser Air Minum Galon Bawah 3 Kran (Panas, Normal, Dingin)",
+        spesifikasi: "Desain bottom loading ergonomis, tangki air panas stainless steel SUS 304 anti karat, fitur Child Lock untuk kran air panas, indikator LED air habis, daya pemanas 380W & pendingin 85W.",
+        merek: "MIYAKO",
+        suplier: "PT Kencana Gemilang",
+        principal: "Miyako Indonesia",
+        uom: "Unit",
+        oplah: 1,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "Semua Jenjang",
+        revitPaud: "Ya", revitSd: "Ya", revitSmp: "Ya", revitSma: "Ya", srSd: "Ya", srSmpa: "Ya",
+        prices: [1390000, 1430000, 1475000, 1525000, 1580000, 1640000, 1705000, 1780000, 1865000, 1960000, 2070000, 2200000, 2360000],
+        dimProd: { berat: 11.4, p: 33, l: 36, t: 104 },
+        dimPack: { berat: 12.8, p: 38, l: 40, t: 109, beratKonversi: 27.6 },
+        imageUrl: null
+      },
+      {
+        id: 17,
+        sku: "2812111002",
+        kategori: "Alat Musik",
+        subKategori: "Alat Musik Melodis & Ansambel",
+        subSubKategori: "Keyboard Elektrik 61 Keys",
+        namaBarang: "Keyboard Elektrik Pembelajaran Seni Musik 61 Tutup + Stand & Adaptor",
+        spesifikasi: "61 tuts ukuran standar touch-sensitive, 600+ suara instrumen (termasuk gamelan/tradisional), 200+ ritme iringan, layar LCD backlit, port USB-MIDI, output headphone, termasuk X-Stand besi & adaptor resmi.",
+        merek: "YAMAHA",
+        suplier: "PT Yamaha Musik Indonesia",
+        principal: "Yamaha Corporation",
+        uom: "Set",
+        oplah: 1,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "SD / SMP / SMA",
+        revitPaud: "", revitSd: "Ya", revitSmp: "Ya", revitSma: "Ya", srSd: "Ya", srSmpa: "Ya",
+        prices: [3250000, 3320000, 3395000, 3480000, 3570000, 3670000, 3780000, 3900000, 4030000, 4180000, 4350000, 4550000, 4800000],
+        dimProd: { berat: 4.6, p: 94.5, l: 36.9, t: 11.8 },
+        dimPack: { berat: 6.8, p: 102, l: 43, t: 18, beratKonversi: 13.1 },
+        imageUrl: null
+      },
+      {
+        id: 18,
+        sku: "2913111009",
+        kategori: "Alat Olahraga",
+        subKategori: "Bola & Permainan",
+        subSubKategori: "Paket Bola Pendidikan Jasmani",
+        namaBarang: "Paket Bola Olahraga PJOK Lengkap (Sepak Bola, Voli, Basket) Standar FIBA/FIFA",
+        spesifikasi: "Terdiri dari 1 Bola Sepak size 5 jahit mesin PU leather, 1 Bola Voli size 5 soft-touch microfiber, 1 Bola Basket size 7 rubber grip outdoor/indoor, lengkap dengan pompa tangan & tas jaring bola.",
+        merek: "MOLTEN",
+        suplier: "PT Prestasi Olahraga Nusantara",
+        principal: "Molten Indonesia",
+        uom: "Paket",
+        oplah: 1,
+        zonaJual: "Nasional (Z1–Z13)",
+        jenjang: "SD / SMP / SMA",
+        revitPaud: "", revitSd: "Ya", revitSmp: "Ya", revitSma: "Ya", srSd: "Ya", srSmpa: "Ya",
+        prices: [1150000, 1180000, 1210000, 1245000, 1285000, 1330000, 1380000, 1435000, 1495000, 1565000, 1645000, 1740000, 1860000],
+        dimProd: { berat: 1.65, p: 45, l: 25, t: 25 },
+        dimPack: { berat: 1.9, p: 47, l: 27, t: 27, beratKonversi: 5.7 },
+        imageUrl: null
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      allProducts: [...INITIAL_SAMPLE_DATA],
+      filteredProducts: [],
+      isSyncedFromExcel: false,
+      excelFileName: "",
+      activeZone: 1, // 1..13
+      viewMode: "table", // 'table' | 'grid'
+      currentPage: 1,
+      perPage: 50,
+      filters: {
+        search: "",
+        kategori: "",
+        subKategori: "",
+        merek: "",
+        suplier: "",
+        program: "",
+        imageStatus: "all", // 'all' | 'with' | 'without'
+        priceMin: "",
+        priceMax: "",
+        sort: "default"
+      },
+      rabCart: [], // [{ productId, qty }]
+      currentModalProductId: null
+    };
+
+    // =========================================================================
+    // 3. FORMATTERS & HELPERS
+    // =========================================================================
+    const currencyFormatter = new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    });
+
+    function formatRupiah(num) {
+      if (num === null || num === undefined || isNaN(num) || num === 0) return "Rp -";
+      return currencyFormatter.format(Math.round(num));
+    }
+
+    function formatNumber(num) {
+      return new Intl.NumberFormat('id-ID').format(num || 0);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const bgMap = {
+        success: "bg-slate-900 text-white border-emerald-500/50",
+        info: "bg-blue-900 text-white border-blue-400/50",
+        warning: "bg-amber-600 text-white border-amber-300/50"
+      };
+      const iconMap = {
+        success: "check-circle-2",
+        info: "info",
+        warning: "alert-triangle"
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs font-semibold animate-fade-in ${bgMap[type] || bgMap.success}`;
+      toast.innerHTML = `<i data-lucide="${iconMap[type] || 'check-circle-2'}" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons({ root: toast });
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(6px)";
+        toast.style.transition = "all 0.2s ease";
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    function copyTextToClipboard(text, label = "Teks") {
+      if (!text) return;
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(`${label} berhasil disalin ke clipboard!`);
+      } catch (err) {
+        showToast("Gagal menyalin teks", "warning");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 4. CATEGORY ICON & BADGE STYLING HELPER
+    // =========================================================================
+    function getCategoryMeta(kategori) {
+      const k = (kategori || "").toLowerCase();
+      if (k.includes("tulis")) return { icon: "pen-tool", bg: "bg-sky-50", text: "text-sky-700", border: "border-sky-200" };
+      if (k.includes("mebel") || k.includes("furnitur")) return { icon: "armchair", bg: "bg-amber-50", text: "text-amber-700", border: "border-amber-200" };
+      if (k.includes("tik")) return { icon: "monitor-smartphone", bg: "bg-indigo-50", text: "text-indigo-700", border: "border-indigo-200" };
+      if (k.includes("peraga")) return { icon: "microscope", bg: "bg-purple-50", text: "text-purple-700", border: "border-purple-200" };
+      if (k.includes("kesehatan")) return { icon: "heart-pulse", bg: "bg-rose-50", text: "text-rose-700", border: "border-rose-200" };
+      if (k.includes("pakaian") || k.includes("seragam")) return { icon: "shirt", bg: "bg-teal-50", text: "text-teal-700", border: "border-teal-200" };
+      if (k.includes("elektronik")) return { icon: "tv", bg: "bg-cyan-50", text: "text-cyan-700", border: "border-cyan-200" };
+      if (k.includes("tools") || k.includes("perkakas")) return { icon: "wrench", bg: "bg-orange-50", text: "text-orange-700", border: "border-orange-200" };
+      if (k.includes("mechanical") || k.includes("electrical")) return { icon: "zap", bg: "bg-yellow-50", text: "text-yellow-700", border: "border-yellow-200" };
+      if (k.includes("kebersihan")) return { icon: "sparkles", bg: "bg-emerald-50", text: "text-emerald-700", border: "border-emerald-200" };
+      if (k.includes("rumah tangga")) return { icon: "home", bg: "bg-lime-50", text: "text-lime-700", border: "border-lime-200" };
+      if (k.includes("musik")) return { icon: "music", bg: "bg-fuchsia-50", text: "text-fuchsia-700", border: "border-fuchsia-200" };
+      if (k.includes("olahraga")) return { icon: "trophy", bg: "bg-green-50", text: "text-green-700", border: "border-green-200" };
+      return { icon: "box", bg: "bg-slate-100", text: "text-slate-700", border: "border-slate-200" };
+    }
+
+    function getProductProgramTags(p) {
+      const tags = [];
+      if (p.revitPaud && String(p.revitPaud).trim() !== "" && String(p.revitPaud).toLowerCase() !== "tidak") tags.push({ code: "REVIT_PAUD", label: "Revit PAUD", color: "bg-pink-50 text-pink-700 border-pink-200" });
+      if (p.revitSd && String(p.revitSd).trim() !== "" && String(p.revitSd).toLowerCase() !== "tidak") tags.push({ code: "REVIT_SD", label: "Revit SD", color: "bg-red-50 text-red-700 border-red-200" });
+      if (p.revitSmp && String(p.revitSmp).trim() !== "" && String(p.revitSmp).toLowerCase() !== "tidak") tags.push({ code: "REVIT_SMP", label: "Revit SMP", color: "bg-blue-50 text-blue-700 border-blue-200" });
+      if (p.revitSma && String(p.revitSma).trim() !== "" && String(p.revitSma).toLowerCase() !== "tidak") tags.push({ code: "REVIT_SMA", label: "Revit SMA", color: "bg-slate-100 text-slate-700 border-slate-300" });
+      if (p.srSd && String(p.srSd).trim() !== "" && String(p.srSd).toLowerCase() !== "tidak") tags.push({ code: "SR_SD", label: "SR SD", color: "bg-amber-50 text-amber-700 border-amber-200" });
+      if (p.srSmpa && String(p.srSmpa).trim() !== "" && String(p.srSmpa).toLowerCase() !== "tidak") tags.push({ code: "SR_SMPA", label: "SR SMP/A", color: "bg-emerald-50 text-emerald-700 border-emerald-200" });
+      return tags;
+    }
+
+    // =========================================================================
+    // 5. EXCEL (.XLSX) + PLACE-IN-CELL IMAGE EXTRACTOR (JSZIP + SHEETJS)
+    // =========================================================================
+    function triggerExcelUpload() {
+      document.getElementById("excel-file-input").click();
+    }
+
+    document.getElementById("excel-file-input").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      await parseExcelFileWithImages(file);
+      e.target.value = "";
+    });
+
+    function updateLoadingUI(pct, title, subtitle, detail) {
+      document.getElementById("loading-progress-bar").style.width = `${pct}%`;
+      if (title) document.getElementById("loading-title").textContent = title;
+      if (subtitle) document.getElementById("loading-subtitle").textContent = subtitle;
+      if (detail) document.getElementById("loading-detail").textContent = detail;
+    }
+
+    async function parseExcelFileWithImages(file) {
+      const overlay = document.getElementById("loading-overlay");
+      overlay.classList.remove("hidden");
+      updateLoadingUI(10, "Membaca Arsip Excel (.xlsx)...", "Mengekstrak struktur XML dan aset media...", file.name);
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+
+        // Langkah 1: Gunakan JSZip untuk mengekstrak Place-in-Cell Images (xl/richData + xl/media)
+        const zip = await JSZip.loadAsync(arrayBuffer);
+        const rowToImageUrlMap = await extractPlaceInCellImages(zip);
+
+        updateLoadingUI(65, "Mengurai Baris Katalog Produk...", "Membaca kolom SKU, Spesifikasi, Dimensi & Harga Zona 1–13...", `${Object.keys(rowToImageUrlMap).length} gambar terpetakan`);
+
+        // Beri jeda microtask agar UI ter-update mulus
+        await new Promise(r => setTimeout(r, 40));
+
+        // Langkah 2: Gunakan SheetJS untuk membaca data tabular
+        const workbook = XLSX.read(arrayBuffer, { type: "array" });
+        const firstSheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[firstSheetName];
+
+        // Konversi ke array of arrays (header: 1) agar indeks baris Excel 1-based presisi
+        const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+
+        // Deteksi baris header otomatis (pada base non buku.xlsx biasanya di baris ke-4 / index 3)
+        let headerRowIndex = 3;
+        for (let i = 0; i < Math.min(15, rows.length); i++) {
+          const rowStr = rows[i].map(c => String(c).toLowerCase()).join("|");
+          if (rowStr.includes("sku") && (rowStr.includes("nama barang") || rowStr.includes("kategori"))) {
+            headerRowIndex = i;
+            break;
+          }
+        }
+
+        const headers = rows[headerRowIndex].map(h => String(h).trim().replace(/\s+/g, " "));
+        
+        // Pemetaan fleksibel indeks kolom berdasarkan nama header
+        const findCol = (keywords, fallbackIdx) => {
+          const idx = headers.findIndex(h => {
+            const hl = h.toLowerCase();
+            return keywords.some(kw => hl.includes(kw));
+          });
+          return idx !== -1 ? idx : fallbackIdx;
+        };
+
+        const colIdx = {
+          kategori: findCol(["kategori"], 1),
+          subKategori: findCol(["sub kategori"], 2),
+          subSubKategori: findCol(["sub sub kategori", "sub-sub"], 3),
+          sku: findCol(["sku"], 4),
+          namaBarang: findCol(["nama barang"], 5),
+          spesifikasi: findCol(["spesifikasi"], 6),
+          merek: findCol(["merek"], 7),
+          suplier: findCol(["suplier", "supplier"], 8),
+          principal: findCol(["principal"], 9),
+          uom: findCol(["uom", "satuan"], 11),
+          oplah: findCol(["oplah"], 12),
+          zonaJual: findCol(["zona jual"], 13),
+          jenjang: findCol(["jenjang"], 14),
+          revitPaud: findCol(["revit paud"], 15),
+          revitSd: findCol(["revit sd"], 16),
+          revitSmp: findCol(["revit smp"], 17),
+          revitSma: findCol(["revit sma"], 18),
+          srSd: findCol(["sr sd"], 19),
+          srSmpa: findCol(["sr smp"], 20),
+        };
+
+        // Deteksi kolom Zona 1 s/d Zona 13
+        const zoneCols = [];
+        for (let z = 1; z <= 13; z++) {
+          const zIdx = headers.findIndex(h => {
+            const hl = h.toLowerCase().replace(/\s+/g, "");
+            return hl === `zona${z}` || hl === `z${z}` || hl.includes(`zona${z}(`) || hl.endsWith(`zona${z}`);
+          });
+          zoneCols.push(zIdx !== -1 ? zIdx : (20 + z));
+        }
+
+        // Deteksi kolom Dimensi Produk & Dimensi Packing
+        const dimStartIdx = headers.findIndex(h => h.toLowerCase().includes("berat"));
+        const dBase = dimStartIdx !== -1 ? dimStartIdx : 34;
+
+        const parsedProducts = [];
+        let idCounter = 1;
+
+        for (let r = headerRowIndex + 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!row || row.length === 0) continue;
+
+          const sku = String(row[colIdx.sku] || "").trim();
+          const namaBarang = String(row[colIdx.namaBarang] || "").trim();
+          const kategori = String(row[colIdx.kategori] || "").trim();
+
+          // Lewati baris kosong atau baris sub-header
+          if (!sku && !namaBarang) continue;
+          if (sku.toLowerCase() === "sku" || namaBarang.toLowerCase() === "nama barang") continue;
+
+          const excelRowNumber = r + 1; // 1-based Excel row index
+          const prices = zoneCols.map(zc => {
+            const rawVal = row[zc];
+            if (typeof rawVal === "number") return rawVal;
+            const cleaned = String(rawVal || "0").replace(/[^0-9.-]/g, "");
+            return parseFloat(cleaned) || 0;
+          });
+
+          const parseNum = (val) => {
+            if (typeof val === "number") return val;
+            const n = parseFloat(String(val || "0").replace(",", "."));
+            return isNaN(n) ? 0 : n;
+          };
+
+          parsedProducts.push({
+            id: idCounter++,
+            sku: sku || `ITEM-${idCounter}`,
+            kategori: kategori || "Lainnya",
+            subKategori: String(row[colIdx.subKategori] || "-").trim(),
+            subSubKategori: String(row[colIdx.subSubKategori] || "-").trim(),
+            namaBarang: namaBarang || "(Tanpa Nama Barang)",
+            spesifikasi: String(row[colIdx.spesifikasi] || "-").trim(),
+            merek: String(row[colIdx.merek] || "-").trim(),
+            suplier: String(row[colIdx.suplier] || "-").trim(),
+            principal: String(row[colIdx.principal] || "-").trim(),
+            uom: String(row[colIdx.uom] || "Unit").trim(),
+            oplah: parseNum(row[colIdx.oplah]) || 1,
+            zonaJual: String(row[colIdx.zonaJual] || "Nasional").trim(),
+            jenjang: String(row[colIdx.jenjang] || "-").trim(),
+            revitPaud: String(row[colIdx.revitPaud] || "").trim(),
+            revitSd: String(row[colIdx.revitSd] || "").trim(),
+            revitSmp: String(row[colIdx.revitSmp] || "").trim(),
+            revitSma: String(row[colIdx.revitSma] || "").trim(),
+            srSd: String(row[colIdx.srSd] || "").trim(),
+            srSmpa: String(row[colIdx.srSmpa] || "").trim(),
+            prices: prices,
+            dimProd: {
+              berat: parseNum(row[dBase]),
+              p: parseNum(row[dBase + 1]),
+              l: parseNum(row[dBase + 2]),
+              t: parseNum(row[dBase + 3])
+            },
+            dimPack: {
+              berat: parseNum(row[dBase + 4]),
+              p: parseNum(row[dBase + 5]),
+              l: parseNum(row[dBase + 6]),
+              t: parseNum(row[dBase + 7]),
+              beratKonversi: parseNum(row[dBase + 8])
+            },
+            imageUrl: rowToImageUrlMap[excelRowNumber] || null
+          });
+        }
+
+        updateLoadingUI(95, "Menyelesaikan Sinkronisasi...", "Membangun indeks pencarian cepat...", `${parsedProducts.length} produk siap ditampilkan`);
+        await new Promise(r => setTimeout(r, 40));
+
+        if (parsedProducts.length > 0) {
+          state.allProducts = parsedProducts;
+          state.isSyncedFromExcel = true;
+          state.excelFileName = file.name;
+
+          // Update Header Badge & Hide Sample Banner
+          const badge = document.getElementById("dataset-badge");
+          badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30";
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Synced: ${escapeHtml(file.name)}`;
+
+          document.getElementById("sync-guide-banner").classList.add("hidden");
+          document.getElementById("kpi-subtext-source").textContent = `Sumber: ${file.name}`;
+
+          // Rebuild filter options & render
+          populateFilterDropdowns();
+          resetAllFilters();
+          renderRabDrawer();
+
+          const imgCount = parsedProducts.filter(p => p.imageUrl).length;
+          showToast(`Berhasil memuat ${formatNumber(parsedProducts.length)} produk & ${formatNumber(imgCount)} foto dari ${file.name}!`);
+        } else {
+          showToast("Tidak ditemukan baris data valid di file Excel.", "warning");
+        }
+      } catch (err) {
+        console.error("Error parsing Excel:", err);
+        showToast("Terjadi kesalahan saat membaca file Excel: " + err.message, "warning");
+      } finally {
+        overlay.classList.add("hidden");
+      }
+    }
+
+    /**
+     * Mengekstrak gambar "Place in Cell" Excel modern (xl/richData/* -> xl/media/*)
+     * Pemetaan:
+     * 1. xl/richData/_rels/richValueRel.xml.rels -> rId -> Target (../media/imageX.png)
+     * 2. xl/richData/richValueRel.xml -> indeks rel (0-based) -> r:id
+     * 3. xl/richData/rdrichvalue.xml -> indeks richValue (0-based) -> <v> indeks ke richValueRel
+     * 4. xl/worksheets/sheet1.xml -> sel dengan atribut vm="N" (1-based ke rdrichvalue) -> nomor baris r="..."
+     */
+    async function extractPlaceInCellImages(zip) {
+      const rowToBlobUrl = {};
+      try {
+        const relsFile = zip.file("xl/richData/_rels/richValueRel.xml.rels");
+        const rvRelFile = zip.file("xl/richData/richValueRel.xml");
+        const rdRichValFile = zip.file("xl/richData/rdrichvalue.xml");
+        const sheetFile = zip.file("xl/worksheets/sheet1.xml");
+
+        if (!relsFile || !rvRelFile || !rdRichValFile || !sheetFile) {
+          return rowToBlobUrl;
+        }
+
+        updateLoadingUI(25, "Mengekstrak Gambar Place-in-Cell...", "Membaca relasi xl/richData & xl/media...", "Memetakan ID gambar...");
+
+        const parser = new DOMParser();
+
+        // 1. Parse richValueRel.xml.rels (rId -> media path)
+        const relsXml = parser.parseFromString(await relsFile.async("string"), "application/xml");
+        const rIdToMediaPath = {};
+        const relNodes = relsXml.getElementsByTagName("Relationship");
+        for (let i = 0; i < relNodes.length; i++) {
+          const id = relNodes[i].getAttribute("Id");
+          let target = relNodes[i].getAttribute("Target") || "";
+          // Target biasanya "../media/image1.png" atau "/xl/media/image1.png"
+          target = target.replace(/^(\.\.\/)+/, "xl/").replace(/^\//, "");
+          if (!target.startsWith("xl/")) target = "xl/" + target;
+          rIdToMediaPath[id] = target;
+        }
+
+        // 2. Parse richValueRel.xml (0-based index -> rId)
+        const rvRelXml = parser.parseFromString(await rvRelFile.async("string"), "application/xml");
+        const relIndexToMediaPath = [];
+        const relItems = rvRelXml.getElementsByTagName("rel");
+        for (let i = 0; i < relItems.length; i++) {
+          const rId = relItems[i].getAttribute("r:id") || relItems[i].getAttribute("id");
+          relIndexToMediaPath.push(rIdToMediaPath[rId] || null);
+        }
+
+        // 3. Parse rdrichvalue.xml (0-based richValue index -> <v> index in relIndexToMediaPath)
+        const rdRichValXml = parser.parseFromString(await rdRichValFile.async("string"), "application/xml");
+        const rvNodes = rdRichValXml.getElementsByTagName("rv");
+        const vmIndexToMediaPath = [];
+        for (let i = 0; i < rvNodes.length; i++) {
+          const vNodes = rvNodes[i].getElementsByTagName("v");
+          // Nilai <v> pertama biasanya menyimpan indeks ke richValueRel
+          let relIdx = 0;
+          if (vNodes.length > 0) {
+            relIdx = parseInt(vNodes[0].textContent, 10) || 0;
+          }
+          vmIndexToMediaPath.push(relIndexToMediaPath[relIdx] || null);
+        }
+
+        // 4. Parse sheet1.xml untuk mencari sel dengan atribut vm="..."
+        updateLoadingUI(40, "Memetakan Sel Gambar ke Baris Produk...", "Memindai xl/worksheets/sheet1.xml...", `${vmIndexToMediaPath.length} referensi gambar ditemukan`);
+        const sheetXmlStr = await sheetFile.async("string");
+        
+        // Regex cepat & presisi untuk mengekstrak <c r="K5" ... vm="1">
+        const cellWithVmRegex = /<c\b[^>]*\bvm="(\d+)"[^>]*>/g;
+        let match;
+        const neededMediaPaths = new Set();
+        const rowToMediaPath = {};
+
+        while ((match = cellWithVmRegex.exec(sheetXmlStr)) !== null) {
+          const tag = match[0];
+          const vmVal = parseInt(match[1], 10); // 1-based index ke rdrichvalue.xml
+          const refMatch = tag.match(/\br="([A-Z]+)(\d+)"/);
+          if (refMatch && vmVal >= 1 && vmVal <= vmIndexToMediaPath.length) {
+            const rowNum = parseInt(refMatch[2], 10);
+            const mediaPath = vmIndexToMediaPath[vmVal - 1];
+            if (mediaPath) {
+              rowToMediaPath[rowNum] = mediaPath;
+              neededMediaPaths.add(mediaPath);
+            }
+          }
+        }
+
+        // 5. Konversi file media yang terpakai menjadi Blob URL (sangat cepat & hemat memori)
+        updateLoadingUI(52, "Memuat Aset Gambar Produk...", `Mengonversi ${neededMediaPaths.size} file gambar ke memori browser...`, "Hampir selesai...");
+        const mediaPathToBlobUrl = {};
+        const mediaArray = Array.from(neededMediaPaths);
+        
+        // Proses secara batch agar tidak memblokir main thread
+        const batchSize = 60;
+        for (let i = 0; i < mediaArray.length; i += batchSize) {
+          const batch = mediaArray.slice(i, i + batchSize);
+          await Promise.all(batch.map(async (mPath) => {
+            const mediaFile = zip.file(mPath);
+            if (mediaFile) {
+              const blob = await mediaFile.async("blob");
+              const ext = mPath.split(".").pop().toLowerCase();
+              const mime = ext === "jpg" || ext === "jpeg" ? "image/jpeg" : ext === "webp" ? "image/webp" : "image/png";
+              const typedBlob = new Blob([blob], { type: mime });
+              mediaPathToBlobUrl[mPath] = URL.createObjectURL(typedBlob);
+            }
+          }));
+        }
+
+        // Hubungkan nomor baris Excel -> Blob URL
+        for (const [rowStr, mPath] of Object.entries(rowToMediaPath)) {
+          if (mediaPathToBlobUrl[mPath]) {
+            rowToBlobUrl[rowStr] = mediaPathToBlobUrl[mPath];
+          }
+        }
+      } catch (e) {
+        console.warn("Peringatan ekstraksi gambar richData:", e);
+      }
+      return rowToBlobUrl;
+    }
+
+    // =========================================================================
+    // 6. FILTERING, SORTING & DROPDOWN POPULATION
+    // =========================================================================
+    function populateFilterDropdowns() {
+      const products = state.allProducts;
+
+      // Hitung frekuensi kategori
+      const catCounts = {};
+      const brands = new Set();
+      const suppliers = new Set();
+
+      products.forEach(p => {
+        if (p.kategori) catCounts[p.kategori] = (catCounts[p.kategori] || 0) + 1;
+        if (p.merek && p.merek !== "-") brands.add(p.merek);
+        if (p.suplier && p.suplier !== "-") suppliers.add(p.suplier);
+        if (p.principal && p.principal !== "-") suppliers.add(p.principal);
+      });
+
+      const sortedCats = Object.keys(catCounts).sort((a, b) => catCounts[b] - catCounts[a]);
+
+      // 1. Render Category Quick Chips
+      const chipsContainer = document.getElementById("category-chips-container");
+      let chipsHtml = `
+        <button onclick="selectCategoryChip('')" class="cat-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${state.filters.kategori === '' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}" data-cat="">
+          Semua (${formatNumber(products.length)})
+        </button>
+      `;
+      sortedCats.forEach(cat => {
+        const isActive = state.filters.kategori === cat;
+        chipsHtml += `
+          <button onclick="selectCategoryChip('${escapeHtml(cat)}')" class="cat-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${isActive ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}" data-cat="${escapeHtml(cat)}">
+            ${escapeHtml(cat)} <span class="opacity-75 text-[11px]">(${formatNumber(catCounts[cat])})</span>
+          </button>
+        `;
+      });
+      chipsContainer.innerHTML = chipsHtml;
+
+      // 2. Populate Kategori Select
+      const catSelect = document.getElementById("filter-kategori");
+      catSelect.innerHTML = `<option value="">Semua Kategori (${sortedCats.length})</option>` +
+        sortedCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${catCounts[c]})</option>`).join("");
+      catSelect.value = state.filters.kategori;
+
+      // 3. Populate Sub Kategori Select
+      populateSubCategoryDropdown();
+
+      // 4. Populate Merek Select
+      const sortedBrands = Array.from(brands).sort();
+      const brandSelect = document.getElementById("filter-merek");
+      brandSelect.innerHTML = `<option value="">Semua Merek (${sortedBrands.length})</option>` +
+        sortedBrands.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("");
+
+      // 5. Populate Suplier / Principal Select
+      const sortedSuppliers = Array.from(suppliers).sort();
+      const supSelect = document.getElementById("filter-suplier");
+      supSelect.innerHTML = `<option value="">Semua Suplier &amp; Principal (${sortedSuppliers.length})</option>` +
+        sortedSuppliers.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+    }
+
+    function populateSubCategoryDropdown() {
+      const selectedCat = document.getElementById("filter-kategori").value;
+      const subCats = new Set();
+      state.allProducts.forEach(p => {
+        if (!selectedCat || p.kategori === selectedCat) {
+          if (p.subKategori && p.subKategori !== "-") subCats.add(p.subKategori);
+        }
+      });
+      const sortedSubs = Array.from(subCats).sort();
+      const subSelect = document.getElementById("filter-subkategori");
+      subSelect.innerHTML = `<option value="">Semua Sub Kategori (${sortedSubs.length})</option>` +
+        sortedSubs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+    }
+
+    function selectCategoryChip(cat) {
+      document.getElementById("filter-kategori").value = cat;
+      onCategoryDropdownChange();
+    }
+
+    function onCategoryDropdownChange() {
+      populateSubCategoryDropdown();
+      document.getElementById("filter-subkategori").value = "";
+      applyFilters();
+    }
+
+    function setImageFilter(status) {
+      state.filters.imageStatus = status;
+      ["all", "with", "without"].forEach(st => {
+        const btn = document.getElementById(`img-filter-${st}`);
+        if (st === status) {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition cursor-pointer flex items-center gap-1.5";
+        } else {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5";
+        }
+      });
+      applyFilters();
+    }
+
+    let searchDebounceTimer;
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      const val = e.target.value;
+      document.getElementById("clear-search-btn").classList.toggle("hidden", val.length === 0);
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        applyFilters();
+      }, 180);
+    });
+
+    let priceDebounceTimer;
+    function debouncedApplyFilters() {
+      clearTimeout(priceDebounceTimer);
+      priceDebounceTimer = setTimeout(() => applyFilters(), 250);
+    }
+
+    function clearSearch() {
+      document.getElementById("search-input").value = "";
+      document.getElementById("clear-search-btn").classList.add("hidden");
+      applyFilters();
+    }
+
+    function resetAllFilters() {
+      document.getElementById("search-input").value = "";
+      document.getElementById("clear-search-btn").classList.add("hidden");
+      document.getElementById("filter-kategori").value = "";
+      populateSubCategoryDropdown();
+      document.getElementById("filter-subkategori").value = "";
+      document.getElementById("filter-merek").value = "";
+      document.getElementById("filter-suplier").value = "";
+      document.getElementById("filter-program").value = "";
+      document.getElementById("filter-price-min").value = "";
+      document.getElementById("filter-price-max").value = "";
+      document.getElementById("sort-select").value = "default";
+      state.filters.imageStatus = "all";
+      setImageFilter("all");
+    }
+
+    function toggleAdvancedFilters() {
+      const panel = document.getElementById("advanced-filters-panel");
+      panel.classList.toggle("hidden");
+    }
+
+    function applyFilters() {
+      const search = document.getElementById("search-input").value.trim().toLowerCase();
+      const kategori = document.getElementById("filter-kategori").value;
+      const subKategori = document.getElementById("filter-subkategori").value;
+      const merek = document.getElementById("filter-merek").value;
+      const suplier = document.getElementById("filter-suplier").value;
+      const program = document.getElementById("filter-program").value;
+      const priceMin = parseFloat(document.getElementById("filter-price-min").value);
+      const priceMax = parseFloat(document.getElementById("filter-price-max").value);
+      const sort = document.getElementById("sort-select").value;
+      const imageStatus = state.filters.imageStatus;
+      const zIdx = state.activeZone - 1;
+
+      state.filters = { search, kategori, subKategori, merek, suplier, program, imageStatus, priceMin, priceMax, sort };
+
+      // Update active chips highlight
+      document.querySelectorAll(".cat-chip").forEach(chip => {
+        const chipCat = chip.getAttribute("data-cat");
+        if (chipCat === kategori) {
+          chip.className = "cat-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer";
+        } else {
+          chip.className = "cat-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+        }
+      });
+
+      // Hitung jumlah filter aktif untuk badge
+      let activeCount = 0;
+      if (kategori) activeCount++;
+      if (subKategori) activeCount++;
+      if (merek) activeCount++;
+      if (suplier) activeCount++;
+      if (program) activeCount++;
+      if (!isNaN(priceMin) || !isNaN(priceMax)) activeCount++;
+      const badgeEl = document.getElementById("active-filter-count");
+      if (activeCount > 0) {
+        badgeEl.textContent = activeCount;
+        badgeEl.classList.remove("hidden");
+      } else {
+        badgeEl.classList.add("hidden");
+      }
+
+      // Filter array
+      const searchTerms = search ? search.split(/\s+/).filter(Boolean) : [];
+
+      let result = state.allProducts.filter(p => {
+        if (kategori && p.kategori !== kategori) return false;
+        if (subKategori && p.subKategori !== subKategori) return false;
+        if (merek && p.merek !== merek) return false;
+        if (suplier && p.suplier !== suplier && p.principal !== suplier) return false;
+
+        if (imageStatus === "with" && !p.imageUrl) return false;
+        if (imageStatus === "without" && p.imageUrl) return false;
+
+        if (program) {
+          const tags = getProductProgramTags(p).map(t => t.code);
+          if (!tags.includes(program)) return false;
+        }
+
+        const activePrice = p.prices[zIdx] || 0;
+        if (!isNaN(priceMin) && activePrice < priceMin) return false;
+        if (!isNaN(priceMax) && activePrice > priceMax) return false;
+
+        if (searchTerms.length > 0) {
+          const haystack = `${p.sku} ${p.namaBarang} ${p.spesifikasi} ${p.merek} ${p.kategori} ${p.subKategori} ${p.suplier} ${p.principal}`.toLowerCase();
+          for (let i = 0; i < searchTerms.length; i++) {
+            if (!haystack.includes(searchTerms[i])) return false;
+          }
+        }
+
+        return true;
+      });
+
+      // Sorting
+      if (sort === "name-asc") {
+        result.sort((a, b) => a.namaBarang.localeCompare(b.namaBarang));
+      } else if (sort === "name-desc") {
+        result.sort((a, b) => b.namaBarang.localeCompare(a.namaBarang));
+      } else if (sort === "price-asc") {
+        result.sort((a, b) => (a.prices[zIdx] || 0) - (b.prices[zIdx] || 0));
+      } else if (sort === "price-desc") {
+        result.sort((a, b) => (b.prices[zIdx] || 0) - (a.prices[zIdx] || 0));
+      } else if (sort === "sku-asc") {
+        result.sort((a, b) => a.sku.localeCompare(b.sku));
+      } else if (sort === "image-first") {
+        result.sort((a, b) => (b.imageUrl ? 1 : 0) - (a.imageUrl ? 1 : 0));
+      }
+
+      state.filteredProducts = result;
+      state.currentPage = 1;
+
+      updateKpiCards();
+      renderCatalog();
+    }
+
+    // =========================================================================
+    // 7. ZONE CHANGE & KPI CARDS UPDATE
+    // =========================================================================
+    function onZoneChange(zoneStr) {
+      const z = parseInt(zoneStr, 10) || 1;
+      state.activeZone = z;
+
+      // Sinkronkan semua selector zona di UI
+      document.getElementById("active-zone-select").value = String(z);
+      document.getElementById("rab-zone-select").value = String(z);
+      document.getElementById("label-price-zone").textContent = `Z${z}`;
+      document.getElementById("toolbar-zone-label").textContent = `Zona ${z}`;
+      document.getElementById("th-active-zone").textContent = `Zona ${z}`;
+
+      // Jika ada filter rentang harga, evaluasi ulang
+      if (document.getElementById("filter-price-min").value || document.getElementById("filter-price-max").value) {
+        applyFilters();
+      } else {
+        updateKpiCards();
+        renderCatalog();
+      }
+      renderRabDrawer();
+    }
+
+    function updateKpiCards() {
+      const all = state.allProducts;
+      const filtered = state.filteredProducts;
+      const zIdx = state.activeZone - 1;
+
+      document.getElementById("kpi-total-items").textContent = formatNumber(all.length);
+      document.getElementById("kpi-filtered-note").textContent =
+        filtered.length === all.length ? "Semua tampil" : `${formatNumber(filtered.length)} terfilter`;
+
+      const cats = new Set(all.map(p => p.kategori));
+      const subCats = new Set(all.map(p => p.subKategori));
+      const brands = new Set(all.map(p => p.merek).filter(m => m && m !== "-"));
+      document.getElementById("kpi-categories").textContent = formatNumber(cats.size);
+      document.getElementById("kpi-brands-suppliers").textContent = `${formatNumber(subCats.size)} Sub-Kategori • ${formatNumber(brands.size)} Merek`;
+
+      const withImg = all.filter(p => p.imageUrl).length;
+      const pct = all.length > 0 ? Math.round((withImg / all.length) * 100) : 0;
+      document.getElementById("kpi-with-image").textContent = formatNumber(withImg);
+      document.getElementById("kpi-image-pct").textContent = `${pct}%`;
+
+      // Rata-rata harga pada hasil filter di zona aktif
+      if (filtered.length > 0) {
+        const sum = filtered.reduce((acc, p) => acc + (p.prices[zIdx] || 0), 0);
+        const avg = sum / filtered.length;
+        document.getElementById("kpi-avg-price").textContent = `Rata-rata Z${state.activeZone}: ${formatRupiah(avg)}`;
+      } else {
+        document.getElementById("kpi-avg-price").textContent = `Rata-rata Z${state.activeZone}: Rp 0`;
+      }
+    }
+
+    // =========================================================================
+    // 8. RENDERING KATALOG (TABLE VIEW, GRID VIEW & PAGINATION)
+    // =========================================================================
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const btnTable = document.getElementById("btn-view-table");
+      const btnGrid = document.getElementById("btn-view-grid");
+      const tableWrap = document.getElementById("table-view-wrapper");
+      const gridWrap = document.getElementById("grid-view-wrapper");
+
+      if (mode === "table") {
+        btnTable.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition cursor-pointer";
+        btnGrid.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        tableWrap.classList.remove("hidden");
+        gridWrap.classList.add("hidden");
+      } else {
+        btnGrid.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition cursor-pointer";
+        btnTable.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        gridWrap.classList.remove("hidden");
+        tableWrap.classList.add("hidden");
+      }
+      renderCatalog();
+    }
+
+    function changePerPage(val) {
+      state.perPage = parseInt(val, 10) || 50;
+      state.currentPage = 1;
+      renderCatalog();
+    }
+
+    function goToPage(page) {
+      const totalPages = Math.max(1, Math.ceil(state.filteredProducts.length / state.perPage));
+      if (page < 1 || page > totalPages) return;
+      state.currentPage = page;
+      renderCatalog();
+      document.getElementById("catalog-container").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function renderCatalog() {
+      const total = state.filteredProducts.length;
+      const perPage = state.perPage;
+      const totalPages = Math.max(1, Math.ceil(total / perPage));
+      if (state.currentPage > totalPages) state.currentPage = totalPages;
+
+      const startIdx = (state.currentPage - 1) * perPage;
+      const endIdx = Math.min(startIdx + perPage, total);
+      const pageItems = state.filteredProducts.slice(startIdx, endIdx);
+
+      // Update toolbar info
+      document.getElementById("showing-range").textContent = total === 0 ? "0–0" : `${formatNumber(startIdx + 1)}–${formatNumber(endIdx)}`;
+      document.getElementById("total-filtered-count").textContent = formatNumber(total);
+      document.getElementById("current-page-label").textContent = formatNumber(state.currentPage);
+      document.getElementById("total-pages-label").textContent = formatNumber(totalPages);
+
+      const emptyState = document.getElementById("empty-state");
+      const tableWrap = document.getElementById("table-view-wrapper");
+      const gridWrap = document.getElementById("grid-view-wrapper");
+
+      if (total === 0) {
+        emptyState.classList.remove("hidden");
+        tableWrap.classList.add("hidden");
+        gridWrap.classList.add("hidden");
+        renderPaginationButtons(1, 1);
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      if (state.viewMode === "table") {
+        tableWrap.classList.remove("hidden");
+        gridWrap.classList.add("hidden");
+        renderTableRows(pageItems, startIdx);
+      } else {
+        gridWrap.classList.remove("hidden");
+        tableWrap.classList.add("hidden");
+        renderGridCards(pageItems);
+      }
+
+      renderPaginationButtons(state.currentPage, totalPages);
+    }
+
+    function renderTableRows(items, startIdx) {
+      const tbody = document.getElementById("catalog-table-body");
+      const zIdx = state.activeZone - 1;
+
+      const html = items.map((p, idx) => {
+        const rowNum = startIdx + idx + 1;
+        const catMeta = getCategoryMeta(p.kategori);
+        const activePrice = p.prices[zIdx] || 0;
+        const z1Price = p.prices[0] || 0;
+        const z6Price = p.prices[5] || 0;
+        const z13Price = p.prices[12] || 0;
+        const programTags = getProductProgramTags(p);
+
+        const thumbHtml = p.imageUrl
+          ? `<button onclick="openLightbox('${p.imageUrl}', '${escapeHtml(p.namaBarang)}')" class="w-14 h-14 rounded-xl border border-slate-200 bg-white p-1 overflow-hidden mx-auto block hover:ring-2 hover:ring-blue-500 transition cursor-zoom-in">
+               <img src="${p.imageUrl}" alt="${escapeHtml(p.sku)}" class="w-full h-full object-contain" loading="lazy" />
+             </button>`
+          : `<div onclick="openProductModal(${p.id})" class="w-14 h-14 rounded-xl border ${catMeta.border} ${catMeta.bg} ${catMeta.text} flex flex-col items-center justify-center mx-auto cursor-pointer hover:opacity-80 transition" title="Belum ada foto produk">
+               <i data-lucide="${catMeta.icon}" class="w-5 h-5"></i>
+               <span class="text-[9px] font-semibold mt-0.5 opacity-75">No Img</span>
+             </div>`;
+
+        const tagsHtml = programTags.length > 0
+          ? `<div class="flex flex-wrap gap-1 mt-1.5">
+               ${programTags.map(t => `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${t.color}">${t.label}</span>`).join("")}
+             </div>`
+          : "";
+
+        return `
+          <tr class="hover:bg-blue-50/40 transition group">
+            <td class="py-3 px-3 text-center font-mono text-slate-400 font-medium">${rowNum}</td>
+            <td class="py-3 px-3 text-center">${thumbHtml}</td>
+            <td class="py-3 px-3">
+              <div class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200/80 px-2 py-1 rounded-lg border border-slate-200/80">
+                <span class="font-mono text-[11px] font-bold text-slate-800">${escapeHtml(p.sku)}</span>
+                <button onclick="copyTextToClipboard('${escapeHtml(p.sku)}', 'SKU ${escapeHtml(p.sku)}')" class="text-slate-400 hover:text-blue-600 cursor-pointer" title="Salin SKU">
+                  <i data-lucide="copy" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </td>
+            <td class="py-3 px-3">
+              <button onclick="openProductModal(${p.id})" class="text-left font-bold text-slate-900 group-hover:text-blue-700 transition line-clamp-2 leading-snug cursor-pointer">
+                ${escapeHtml(p.namaBarang)}
+              </button>
+              <div class="flex items-center flex-wrap gap-1.5 mt-1 text-[11px] text-slate-500">
+                <span class="font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">${escapeHtml(p.merek)}</span>
+                <span>&bull;</span>
+                <span class="truncate max-w-[180px]" title="${escapeHtml(p.principal)}">${escapeHtml(p.principal)}</span>
+              </div>
+              ${tagsHtml}
+            </td>
+            <td class="py-3 px-3">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border ${catMeta.bg} ${catMeta.text} ${catMeta.border}">
+                ${escapeHtml(p.kategori)}
+              </span>
+              <div class="text-[11px] text-slate-500 mt-1 line-clamp-1" title="${escapeHtml(p.subKategori)}">${escapeHtml(p.subKategori)}</div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-slate-800">${escapeHtml(p.uom)}</div>
+              <div class="text-[11px] text-slate-400">Oplah: ${p.oplah}</div>
+            </td>
+            <td class="py-3 px-4 text-right bg-blue-50/30 group-hover:bg-blue-100/40">
+              <div class="font-extrabold text-sm text-blue-800 tabular-nums">${formatRupiah(activePrice)}</div>
+              <div class="text-[10px] font-semibold text-slate-400">Inc. PPN (Z${state.activeZone})</div>
+            </td>
+            <td class="py-3 px-3 text-right hidden xl:table-cell font-mono text-[11px] text-slate-500 tabular-nums">
+              <div><span class="text-slate-400">Z1:</span> ${formatRupiah(z1Price)}</div>
+              <div><span class="text-slate-400">Z6:</span> ${formatRupiah(z6Price)}</div>
+              <div><span class="text-slate-400">Z13:</span> ${formatRupiah(z13Price)}</div>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="openProductModal(${p.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-blue-700 text-white text-[11px] font-semibold transition cursor-pointer" title="Lihat Detail & 13 Zona">
+                  Detail
+                </button>
+                <button onclick="addToRab(${p.id})" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-500 text-emerald-700 hover:text-white border border-emerald-200 transition cursor-pointer" title="Tambah ke Simulasi RAB">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.innerHTML = html;
+      lucide.createIcons({ root: tbody });
+    }
+
+    function renderGridCards(items) {
+      const grid = document.getElementById("grid-view-wrapper");
+      const zIdx = state.activeZone - 1;
+
+      const html = items.map(p => {
+        const catMeta = getCategoryMeta(p.kategori);
+        const activePrice = p.prices[zIdx] || 0;
+        const programTags = getProductProgramTags(p);
+
+        const imgSection = p.imageUrl
+          ? `<div class="relative h-48 bg-white border-b border-slate-100 p-3 flex items-center justify-center group/img overflow-hidden">
+               <img src="${p.imageUrl}" alt="${escapeHtml(p.namaBarang)}" class="max-h-full max-w-full object-contain group-hover/img:scale-105 transition duration-300" loading="lazy" />
+               <button onclick="openLightbox('${p.imageUrl}', '${escapeHtml(p.namaBarang)}')" class="absolute bottom-2.5 right-2.5 p-2 rounded-xl bg-slate-900/75 text-white opacity-0 group-hover/img:opacity-100 transition cursor-zoom-in" title="Perbesar Gambar">
+                 <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+               </button>
+             </div>`
+          : `<div onclick="openProductModal(${p.id})" class="h-48 ${catMeta.bg} border-b ${catMeta.border} flex flex-col items-center justify-center ${catMeta.text} cursor-pointer">
+               <i data-lucide="${catMeta.icon}" class="w-12 h-12 opacity-80"></i>
+               <span class="text-xs font-bold mt-2 opacity-75">${escapeHtml(p.kategori)}</span>
+             </div>`;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-lg transition flex flex-col overflow-hidden">
+            ${imgSection}
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${catMeta.bg} ${catMeta.text} ${catMeta.border} truncate">
+                    ${escapeHtml(p.kategori)}
+                  </span>
+                  <button onclick="copyTextToClipboard('${escapeHtml(p.sku)}', 'SKU')" class="font-mono text-[11px] font-bold text-slate-500 hover:text-blue-600 cursor-pointer" title="Klik untuk salin SKU">
+                    #${escapeHtml(p.sku)}
+                  </button>
+                </div>
+
+                <h4 onclick="openProductModal(${p.id})" class="font-bold text-sm text-slate-900 hover:text-blue-700 mt-2 line-clamp-2 cursor-pointer leading-snug">
+                  ${escapeHtml(p.namaBarang)}
+                </h4>
+
+                <p class="text-[11px] text-slate-500 mt-1.5 line-clamp-2">
+                  ${escapeHtml(p.spesifikasi)}
+                </p>
+
+                ${programTags.length > 0 ? `
+                  <div class="flex flex-wrap gap-1 mt-2">
+                    ${programTags.map(t => `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${t.color}">${t.label}</span>`).join("")}
+                  </div>
+                ` : ""}
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                <div class="flex items-end justify-between">
+                  <div>
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Harga Zona ${state.activeZone}</div>
+                    <div class="text-base font-extrabold text-blue-700 tabular-nums">${formatRupiah(activePrice)}</div>
+                  </div>
+                  <div class="text-right text-[11px] text-slate-500">
+                    <span class="font-bold text-slate-700">${escapeHtml(p.merek)}</span> &bull; ${escapeHtml(p.uom)}
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="openProductModal(${p.id})" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer">
+                    Matriks 13 Zona
+                  </button>
+                  <button onclick="addToRab(${p.id})" class="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>RAB</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.innerHTML = html;
+      lucide.createIcons({ root: grid });
+    }
+
+    function renderPaginationButtons(current, total) {
+      const container = document.getElementById("pagination-buttons");
+      if (total <= 1) {
+        container.innerHTML = "";
+        return;
+      }
+
+      let buttons = [];
+      buttons.push(`
+        <button onclick="goToPage(${current - 1})" ${current === 1 ? "disabled" : ""} class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 ${current === 1 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-100 cursor-pointer'}">
+          &laquo; Prev
+        </button>
+      `);
+
+      const delta = 2;
+      const range = [];
+      for (let i = Math.max(2, current - delta); i <= Math.min(total - 1, current + delta); i++) {
+        range.push(i);
+      }
+      if (current - delta > 2) range.unshift("...");
+      if (current + delta < total - 1) range.push("...");
+      range.unshift(1);
+      if (total > 1) range.push(total);
+
+      range.forEach(p => {
+        if (p === "...") {
+          buttons.push(`<span class="px-2 text-xs text-slate-400">...</span>`);
+        } else {
+          const active = p === current;
+          buttons.push(`
+            <button onclick="goToPage(${p})" class="min-w-[32px] h-8 px-2 rounded-xl text-xs font-bold transition cursor-pointer ${active ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 border border-slate-200'}">
+              ${p}
+            </button>
+          `);
+        }
+      });
+
+      buttons.push(`
+        <button onclick="goToPage(${current + 1})" ${current === total ? "disabled" : ""} class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 ${current === total ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-100 cursor-pointer'}">
+          Next &raquo;
+        </button>
+      `);
+
+      container.innerHTML = buttons.join("");
+    }
+
+    // =========================================================================
+    // 9. MODAL DETAIL PRODUK & MATRIKS HARGA 13 ZONA
+    // =========================================================================
+    function openProductModal(productId) {
+      const p = state.allProducts.find(item => item.id === productId);
+      if (!p) return;
+
+      state.currentModalProductId = productId;
+      document.getElementById("modal-sku-badge").textContent = p.sku;
+      document.getElementById("modal-title").textContent = p.namaBarang;
+
+      const catMeta = getCategoryMeta(p.kategori);
+      const programTags = getProductProgramTags(p);
+      const z1Price = p.prices[0] || 0;
+
+      const imageBox = p.imageUrl
+        ? `<div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col items-center justify-center relative group">
+             <img src="${p.imageUrl}" alt="${escapeHtml(p.namaBarang)}" class="max-h-64 w-auto object-contain rounded-lg" />
+             <button onclick="openLightbox('${p.imageUrl}', '${escapeHtml(p.namaBarang)}')" class="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
+               <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+               Perbesar Foto Penuh
+             </button>
+           </div>`
+        : `<div class="rounded-2xl border ${catMeta.border} ${catMeta.bg} ${catMeta.text} p-8 flex flex-col items-center justify-center text-center min-h-[240px]">
+             <i data-lucide="${catMeta.icon}" class="w-16 h-16 opacity-80"></i>
+             <div class="font-bold text-sm mt-3">${escapeHtml(p.kategori)}</div>
+             <div class="text-xs opacity-75 mt-1">Foto belum tersedia di katalog</div>
+           </div>`;
+
+      // Bangun Grid Matriks Harga 13 Zona
+      const zoneCardsHtml = p.prices.map((price, idx) => {
+        const zNum = idx + 1;
+        const isCurrentActive = zNum === state.activeZone;
+        const diffPct = z1Price > 0 && price > z1Price ? Math.round(((price - z1Price) / z1Price) * 100) : 0;
+
+        return `
+          <div class="rounded-xl p-3 border transition ${isCurrentActive ? 'bg-blue-600 text-white border-blue-600 shadow-md ring-2 ring-blue-300' : 'bg-slate-50 border-slate-200/90 hover:border-blue-300'}">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-extrabold ${isCurrentActive ? 'text-blue-100' : 'text-slate-500'}">ZONA ${zNum}</span>
+              ${zNum === 1
+                ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold ${isCurrentActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'}">BASIS</span>`
+                : (diffPct > 0 ? `<span class="text-[10px] font-bold ${isCurrentActive ? 'text-amber-200' : 'text-emerald-600'}">+${diffPct}%</span>` : '')
+              }
+            </div>
+            <div class="font-extrabold text-xs sm:text-sm mt-1 tabular-nums ${isCurrentActive ? 'text-white' : 'text-slate-900'}">
+              ${formatRupiah(price)}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const allZonesText = p.prices.map((pr, i) => `Zona ${i + 1}: ${formatRupiah(pr)}`).join("\n");
+
+      const bodyHtml = `
+        <!-- Top Grid: Image & Core Metadata -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4">
+            ${imageBox}
+          </div>
+
+          <div class="lg:col-span-8 space-y-4">
+            <div>
+              <div class="flex items-center flex-wrap gap-2 text-xs text-slate-500">
+                <span class="font-bold ${catMeta.text}">${escapeHtml(p.kategori)}</span>
+                <span>&rsaquo;</span>
+                <span>${escapeHtml(p.subKategori)}</span>
+                ${p.subSubKategori && p.subSubKategori !== "-" ? `<span>&rsaquo;</span><span>${escapeHtml(p.subSubKategori)}</span>` : ""}
+              </div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5 leading-snug">${escapeHtml(p.namaBarang)}</h2>
+              
+              <div class="flex items-center flex-wrap gap-2 mt-2.5">
+                <button onclick="copyTextToClipboard('${escapeHtml(p.sku)}', 'SKU')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-mono text-xs font-bold text-slate-800 cursor-pointer">
+                  <span>SKU: ${escapeHtml(p.sku)}</span>
+                  <i data-lucide="copy" class="w-3 h-3 text-slate-500"></i>
+                </button>
+                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 text-xs font-bold border border-blue-100">
+                  Merek: ${escapeHtml(p.merek)}
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
+                  Satuan: ${escapeHtml(p.uom)} (Oplah: ${p.oplah})
+                </span>
+              </div>
+
+              ${programTags.length > 0 ? `
+                <div class="flex items-center flex-wrap gap-1.5 mt-3">
+                  <span class="text-[11px] font-bold text-slate-400 mr-1">Program:</span>
+                  ${programTags.map(t => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${t.color}">${t.label}</span>`).join("")}
+                </div>
+              ` : ""}
+            </div>
+
+            <!-- Metadata Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 text-xs">
+              <div>
+                <span class="text-slate-400 block text-[11px]">Principal</span>
+                <strong class="text-slate-800">${escapeHtml(p.principal)}</strong>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[11px]">Suplier</span>
+                <strong class="text-slate-800">${escapeHtml(p.suplier)}</strong>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[11px]">Cakupan Zona Jual</span>
+                <strong class="text-slate-800">${escapeHtml(p.zonaJual)}</strong>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[11px]">Target Jenjang</span>
+                <strong class="text-slate-800">${escapeHtml(p.jenjang)}</strong>
+              </div>
+            </div>
+
+            <!-- Spesifikasi Teknis -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                  <i data-lucide="file-text" class="w-4 h-4 text-blue-600"></i>
+                  Spesifikasi Teknis Lengkap
+                </h4>
+                <button onclick="copyTextToClipboard(\`${escapeHtml(p.namaBarang)}\\nSKU: ${escapeHtml(p.sku)}\\nSpesifikasi: ${escapeHtml(p.spesifikasi)}\`, 'Spesifikasi produk')" class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-800 cursor-pointer">
+                  <i data-lucide="copy" class="w-3 h-3"></i>
+                  Salin Spesifikasi
+                </button>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(p.spesifikasi)}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Matriks Harga 13 Zona -->
+        <div class="space-y-3 pt-2 border-t border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                <i data-lucide="map-pin" class="w-4 h-4 text-blue-600"></i>
+                Matriks Harga Include PPN (Zona 1 s/d Zona 13)
+              </h4>
+              <p class="text-[11px] text-slate-500">Kartu biru menandakan Zona Aktif yang sedang dipilih di dashboard (Zona ${state.activeZone}).</p>
+            </div>
+            <button onclick="copyTextToClipboard(\`Daftar Harga ${escapeHtml(p.namaBarang)} (SKU: ${escapeHtml(p.sku)}):\\n${allZonesText}\`, 'Matriks harga 13 zona')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold self-start sm:self-auto cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              Salin Semua Harga Zona
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2.5">
+            ${zoneCardsHtml}
+          </div>
+        </div>
+
+        <!-- Dimensi Produk vs Dimensi Packing -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-200">
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+            <h5 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-1.5">
+              <i data-lucide="ruler" class="w-4 h-4 text-indigo-600"></i>
+              Dimensi Produk Bersih
+            </h5>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="bg-white p-2 rounded-xl border border-slate-200/70">
+                <div class="text-[10px] text-slate-400">Berat</div>
+                <div class="font-bold text-xs text-slate-900 mt-0.5">${p.dimProd.berat || "-"} Kg</div>
+              </div>
+              <div class="bg-white p-2 rounded-xl border border-slate-200/70">
+                <div class="text-[10px] text-slate-400">Panjang</div>
+                <div class="font-bold text-xs text-slate-900 mt-0.5">${p.dimProd.p || "-"} cm</div>
+              </div>
+              <div class="bg-white p-2 rounded-xl border border-slate-200/70">
+                <div class="text-[10px] text-slate-400">Lebar</div>
+                <div class="font-bold text-xs text-slate-900 mt-0.5">${p.dimProd.l || "-"} cm</div>
+              </div>
+              <div class="bg-white p-2 rounded-xl border border-slate-200/70">
+                <div class="text-[10px] text-slate-400">Tinggi</div>
+                <div class="font-bold text-xs text-slate-900 mt-0.5">${p.dimProd.t || "-"} cm</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+            <h5 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-1.5">
+              <i data-lucide="package-check" class="w-4 h-4 text-emerald-600"></i>
+              Dimensi Packing / Pengiriman
+            </h5>
+            <div class="grid grid-cols-5 gap-2 text-center">
+              <div class="bg-white p-2 rounded-xl border border-slate-200/70">
+                <div class="text-[10px] text-slate-400">Berat</div>
+                <div class="font-bold text-xs text-slate-900 mt-0.5">${p.dimPack.berat || "-"} Kg</div>
+              </div>
+              <div class="bg-white p-2 rounded-xl border border-slate-200/70">
+                <div class="text-[10px] text-slate-400">P</div>
+                <div class="font-bold text-xs text-slate-900 mt-0.5">${p.dimPack.p || "-"} cm</div>
+              </div>
+              <div class="bg-white p-2 rounded-xl border border-slate-200/70">
+                <div class="text-[10px] text-slate-400">L</div>
+                <div class="font-bold text-xs text-slate-900 mt-0.5">${p.dimPack.l || "-"} cm</div>
+              </div>
+              <div class="bg-white p-2 rounded-xl border border-slate-200/70">
+                <div class="text-[10px] text-slate-400">T</div>
+                <div class="font-bold text-xs text-slate-900 mt-0.5">${p.dimPack.t || "-"} cm</div>
+              </div>
+              <div class="bg-amber-50 p-2 rounded-xl border border-amber-200/70">
+                <div class="text-[10px] text-amber-700 font-semibold">Vol/Konv</div>
+                <div class="font-bold text-xs text-amber-900 mt-0.5">${p.dimPack.beratKonversi || "-"} Kg</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const modalBody = document.getElementById("modal-body-content");
+      modalBody.innerHTML = bodyHtml;
+      document.getElementById("product-detail-modal").classList.remove("hidden");
+      lucide.createIcons({ root: modalBody });
+    }
+
+    function closeProductModal() {
+      document.getElementById("product-detail-modal").classList.add("hidden");
+      state.currentModalProductId = null;
+    }
+
+    function addCurrentModalProductToRab() {
+      if (state.currentModalProductId) {
+        addToRab(state.currentModalProductId);
+      }
+    }
+
+    // Lightbox Zoom
+    function openLightbox(imgUrl, caption) {
+      document.getElementById("lightbox-img").src = imgUrl;
+      document.getElementById("lightbox-caption").textContent = caption;
+      document.getElementById("image-lightbox").classList.remove("hidden");
+    }
+
+    function closeLightbox() {
+      document.getElementById("image-lightbox").classList.add("hidden");
+    }
+
+    // Close modals on Escape key
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeLightbox();
+        closeProductModal();
+        toggleRabDrawer(false);
+      }
+    });
+
+    // =========================================================================
+    // 10. SIMULASI RAB / KERANJANG PENAWARAN
+    // =========================================================================
+    function toggleRabDrawer(open) {
+      const backdrop = document.getElementById("rab-drawer-backdrop");
+      const drawer = document.getElementById("rab-drawer");
+      if (open) {
+        backdrop.classList.remove("hidden");
+        drawer.classList.remove("translate-x-full");
+        renderRabDrawer();
+      } else {
+        backdrop.classList.add("hidden");
+        drawer.classList.add("translate-x-full");
+      }
+    }
+
+    function addToRab(productId) {
+      const existing = state.rabCart.find(item => item.productId === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.rabCart.push({ productId, qty: 1 });
+      }
+      updateRabBadge();
+      renderRabDrawer();
+      const prod = state.allProducts.find(p => p.id === productId);
+      showToast(`Ditambahkan ke RAB: ${prod ? prod.namaBarang.slice(0, 38) + "..." : "Produk"}`);
+    }
+
+    function updateRabQty(productId, delta) {
+      const idx = state.rabCart.findIndex(item => item.productId === productId);
+      if (idx === -1) return;
+      state.rabCart[idx].qty += delta;
+      if (state.rabCart[idx].qty <= 0) {
+        state.rabCart.splice(idx, 1);
+      }
+      updateRabBadge();
+      renderRabDrawer();
+    }
+
+    function setRabQtyDirect(productId, val) {
+      const qty = parseInt(val, 10);
+      const idx = state.rabCart.findIndex(item => item.productId === productId);
+      if (idx === -1) return;
+      if (isNaN(qty) || qty <= 0) {
+        state.rabCart.splice(idx, 1);
+      } else {
+        state.rabCart[idx].qty = qty;
+      }
+      updateRabBadge();
+      renderRabDrawer();
+    }
+
+    function clearRab() {
+      state.rabCart = [];
+      updateRabBadge();
+      renderRabDrawer();
+    }
+
+    function updateRabBadge() {
+      const totalQty = state.rabCart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById("rab-count-badge").textContent = formatNumber(totalQty);
+    }
+
+    function renderRabDrawer() {
+      const container = document.getElementById("rab-items-list");
+      const zIdx = state.activeZone - 1;
+
+      if (state.rabCart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+            </div>
+            <p class="text-xs font-bold text-slate-700">Daftar Simulasi RAB Masih Kosong</p>
+            <p class="text-[11px] text-slate-400 mt-1">Klik tombol <strong>+</strong> pada produk di katalog untuk menghitung estimasi total belanja berdasarkan Zona.</p>
+          </div>
+        `;
+        document.getElementById("rab-total-qty").textContent = "0 item (0 qty)";
+        document.getElementById("rab-grand-total").textContent = "Rp 0";
+        lucide.createIcons({ root: container });
+        return;
+      }
+
+      let grandTotal = 0;
+      let totalQty = 0;
+
+      const html = state.rabCart.map(item => {
+        const p = state.allProducts.find(prod => prod.id === item.productId);
+        if (!p) return "";
+        const unitPrice = p.prices[zIdx] || 0;
+        const subtotal = unitPrice * item.qty;
+        grandTotal += subtotal;
+        totalQty += item.qty;
+
+        return `
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-mono text-[10px] font-bold text-blue-600">${escapeHtml(p.sku)}</div>
+                <div class="text-xs font-bold text-slate-900 line-clamp-2">${escapeHtml(p.namaBarang)}</div>
+              </div>
+              <button onclick="updateRabQty(${p.id}, -99999)" class="text-slate-400 hover:text-rose-600 p-1 cursor-pointer" title="Hapus">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <div class="inline-flex items-center rounded-lg bg-white border border-slate-200 overflow-hidden">
+                <button onclick="updateRabQty(${p.id}, -1)" class="px-2 py-1 text-xs font-bold hover:bg-slate-100 text-slate-700 cursor-pointer">-</button>
+                <input type="number" value="${item.qty}" onchange="setRabQtyDirect(${p.id}, this.value)" class="w-12 text-center text-xs font-bold text-slate-900 focus:outline-none" />
+                <button onclick="updateRabQty(${p.id}, 1)" class="px-2 py-1 text-xs font-bold hover:bg-slate-100 text-slate-700 cursor-pointer">+</button>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-slate-400">@ ${formatRupiah(unitPrice)}</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">${formatRupiah(subtotal)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = html;
+      document.getElementById("rab-total-qty").textContent = `${state.rabCart.length} jenis (${formatNumber(totalQty)} ${totalQty > 1 ? 'unit' : 'unit'})`;
+      document.getElementById("rab-grand-total").textContent = formatRupiah(grandTotal);
+      lucide.createIcons({ root: container });
+    }
+
+    function copyRabSummary() {
+      if (state.rabCart.length === 0) return;
+      const zIdx = state.activeZone - 1;
+      let total = 0;
+      const lines = [`ESTIMASI PENAWARAN / RAB (ZONA ${state.activeZone} - INCLUDE PPN):`, "----------------------------------------"];
+      state.rabCart.forEach((item, idx) => {
+        const p = state.allProducts.find(prod => prod.id === item.productId);
+        if (!p) return;
+        const unit = p.prices[zIdx] || 0;
+        const sub = unit * item.qty;
+        total += sub;
+        lines.push(`${idx + 1}. [${p.sku}] ${p.namaBarang}\n   ${item.qty} ${p.uom} x ${formatRupiah(unit)} = ${formatRupiah(sub)}`);
+      });
+      lines.push("----------------------------------------");
+      lines.push(`TOTAL ESTIMASI: ${formatRupiah(total)}`);
+      copyTextToClipboard(lines.join("\n"), "Ringkasan RAB");
+    }
+
+    function exportRabExcel() {
+      if (state.rabCart.length === 0) {
+        showToast("Daftar RAB masih kosong!", "warning");
+        return;
+      }
+      const zIdx = state.activeZone - 1;
+      const rows = state.rabCart.map((item, idx) => {
+        const p = state.allProducts.find(prod => prod.id === item.productId);
+        const unitPrice = p ? (p.prices[zIdx] || 0) : 0;
+        return {
+          "No": idx + 1,
+          "SKU": p ? p.sku : "",
+          "Nama Barang": p ? p.namaBarang : "",
+          "Merek": p ? p.merek : "",
+          "Satuan": p ? p.uom : "",
+          "Kuantitas": item.qty,
+          [`Harga Satuan Zona ${state.activeZone} (Inc. PPN)`]: unitPrice,
+          "Subtotal (Inc. PPN)": unitPrice * item.qty
+        };
+      });
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, `RAB_Zona_${state.activeZone}`);
+      XLSX.writeFile(wb, `Simulasi_RAB_NonBuku_Zona${state.activeZone}.xlsx`);
+      showToast("File Excel RAB berhasil diunduh!");
+    }
+
+    // =========================================================================
+    // 11. EXPORT DATA HASIL FILTER (.XLSX / .CSV)
+    // =========================================================================
+    function toggleExportMenu() {
+      document.getElementById("export-dropdown").classList.toggle("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = document.getElementById("btn-export-menu");
+      const menu = document.getElementById("export-dropdown");
+      if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.add("hidden");
+      }
+    });
+
+    function exportFilteredData(format) {
+      document.getElementById("export-dropdown").classList.add("hidden");
+      const data = state.filteredProducts;
+      if (data.length === 0) {
+        showToast("Tidak ada data untuk di-export.", "warning");
+        return;
+      }
+
+      const exportRows = data.map((p, idx) => {
+        const rowObj = {
+          "No": idx + 1,
+          "SKU": p.sku,
+          "Kategori": p.kategori,
+          "Sub Kategori": p.subKategori,
+          "Sub Sub Kategori": p.subSubKategori,
+          "Nama Barang": p.namaBarang,
+          "Merek": p.merek,
+          "Principal": p.principal,
+          "Suplier": p.suplier,
+          "Satuan (UoM)": p.uom,
+          "Oplah": p.oplah,
+          [`Harga Aktif (Zona ${state.activeZone})`]: p.prices[state.activeZone - 1] || 0,
+        };
+        for (let z = 1; z <= 13; z++) {
+          rowObj[`Zona ${z}`] = p.prices[z - 1] || 0;
+        }
+        rowObj["Spesifikasi"] = p.spesifikasi;
+        return rowObj;
+      });
+
+      const ws = XLSX.utils.json_to_sheet(exportRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Master_Non_Buku");
+
+      const fileName = `Master_Dagang_NonBuku_Z${state.activeZone}_${data.length}item.${format}`;
+      XLSX.writeFile(wb, fileName, { bookType: format });
+      showToast(`Berhasil mengunduh ${fileName}`);
+    }
+
+    // =========================================================================
+    // 12. INITIALIZATION ON PAGE LOAD
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      populateFilterDropdowns();
+      applyFilters();
+      renderRabDrawer();
+    });
+  </script>
+</body>
+</html>
