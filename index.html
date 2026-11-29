@@ -20,7 +20,7 @@
       .no-print { display: none !important; }
       body { background: #fff !important; }
       #rabModal { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
-      #rabModal > div { max-height: none !important; box-shadow: none !important; }
+      #rabModal > div { max-height: none !important; box-shadow: none !important; border-radius: 0 !important; }
     }
   </style>
 </head>
@@ -44,9 +44,8 @@
           <div class="flex items-center bg-slate-800 border border-slate-700 focus-within:border-amber-400 rounded-lg px-2.5 py-1.5">
             <svg class="w-3.5 h-3.5 text-amber-400 mr-1.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
             <input type="text" id="kabKotaInput" autocomplete="off" placeholder="Ketik Kab/Kota (mis: Klaten)..." class="bg-transparent text-xs text-white placeholder-slate-400 w-44 sm:w-56 focus:outline-none" />
-            <button type="button" id="clearKabBtn" onclick="clearSelectedRegion()" class="hidden text-slate-400 hover:text-white text-xs ml-1">&times;</button>
+            <button type="button" id="clearKabBtn" onclick="clearSelectedRegion()" class="hidden text-slate-400 hover:text-white text-xs ml-1 font-bold">&times;</button>
           </div>
-          <!-- Dropdown Suggestions -->
           <div id="kabKotaDropdown" class="hidden absolute left-0 mt-1 w-80 sm:w-96 max-h-72 overflow-y-auto custom-scroll bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 z-50 divide-y divide-slate-100"></div>
         </div>
 
@@ -70,22 +69,26 @@
           </select>
         </div>
 
-        <button onclick="openZoneLookupModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg transition">
+        <button type="button" onclick="openZoneLookupModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg transition">
           Tabel Zona Wilayah
         </button>
 
-        <button onclick="openProductEditor(null)" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow">
+        <button type="button" onclick="openProductEditor(null)" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow">
           + Produk
         </button>
 
-        <button onclick="openRabModal()" class="relative bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-2 transition shadow">
+        <button type="button" onclick="openRabModal()" class="relative bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-2 transition shadow">
           <span>Simulasi RAB</span>
           <span id="cartBadge" class="bg-white text-emerald-700 font-bold px-1.5 py-0.5 rounded-full text-[11px]">0</span>
         </button>
 
-        <button onclick="openSyncModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition shadow">
+        <button type="button" onclick="openSyncModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition shadow">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
           <span>Sync / Import Excel</span>
+        </button>
+
+        <button type="button" onclick="resetDatabaseCache()" class="bg-slate-800 hover:bg-rose-700 border border-slate-700 text-slate-300 hover:text-white text-xs px-2.5 py-2 rounded-lg transition" title="Hapus cache database di browser">
+          Reset DB
         </button>
       </div>
     </div>
@@ -138,7 +141,7 @@
           <span class="text-slate-600" id="bannerProvName">-</span>
           <span class="font-bold text-indigo-700 bg-indigo-100 border border-indigo-200 px-2.5 py-0.5 rounded" id="bannerZoneLabel">Zona 1</span>
         </div>
-        <button onclick="clearSelectedRegion()" class="text-slate-600 hover:text-rose-600 font-semibold underline">Hapus Pilihan Wilayah</button>
+        <button type="button" onclick="clearSelectedRegion()" class="text-slate-600 hover:text-rose-600 font-semibold underline">Hapus Pilihan Wilayah</button>
       </div>
 
       <!-- KPI Summary Cards -->
@@ -196,16 +199,16 @@
             </select>
 
             <div class="inline-flex rounded-lg border border-slate-300 p-0.5 bg-slate-100">
-              <button id="btnViewGrid" onclick="setViewMode('grid')" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-indigo-600 shadow-sm transition">Grid Foto</button>
-              <button id="btnViewTable" onclick="setViewMode('table')" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">Tabel Lengkap</button>
+              <button type="button" id="btnViewGrid" onclick="setViewMode('grid')" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-indigo-600 shadow-sm transition">Grid Foto</button>
+              <button type="button" id="btnViewTable" onclick="setViewMode('table')" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">Tabel Lengkap</button>
             </div>
 
-            <button onclick="addAllDisplayedToRab()" id="btnBulkAddRabTop" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg font-semibold transition shadow-sm" title="Masukkan seluruh produk yang tampil ke Simulasi RAB">
+            <button type="button" onclick="addAllDisplayedToRab()" id="btnBulkAddRabTop" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg font-semibold transition shadow-sm" title="Masukkan seluruh produk yang tampil ke Simulasi RAB">
               + Semua ke RAB
             </button>
 
-            <button onclick="exportMasterExcel()" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg font-medium transition">Export Master</button>
-            <button onclick="resetFilters()" class="text-xs text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-lg font-medium border border-rose-200 transition">Reset</button>
+            <button type="button" onclick="exportMasterExcel()" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg font-medium transition">Export Master</button>
+            <button type="button" onclick="resetFilters()" class="text-xs text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-lg font-medium border border-rose-200 transition">Reset</button>
           </div>
         </div>
 
@@ -256,7 +259,7 @@
                 <th class="p-3">Satuan</th>
                 <th class="p-3 text-right bg-indigo-900" id="thActiveZone">Harga Zona 1</th>
                 <th class="p-3 text-right">Zona 13</th>
-                <th class="p-3 text-center whitespace-nowrap">
+                <th class="p-3 text-center whitespace-nowrap sticky right-0 bg-slate-800 shadow-[-4px_0_8px_rgba(0,0,0,0.15)]">
                   <div class="inline-flex items-center justify-center gap-1.5">
                     <span>AKSI</span>
                     <button type="button" onclick="addAllDisplayedToRab()" class="bg-emerald-500 hover:bg-emerald-400 text-white text-[10px] font-bold px-2 py-0.5 rounded normal-case tracking-normal shadow-xs transition" title="Tambahkan semua produk yang tampil ke Simulasi RAB">
@@ -280,28 +283,28 @@
             <option value="50" selected>50 / halaman</option>
             <option value="100">100 / halaman</option>
           </select>
-          <button id="btnPrevPage" onclick="changePage(-1)" class="px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-100 disabled:opacity-40 font-medium">Sebelumnya</button>
+          <button type="button" id="btnPrevPage" onclick="changePage(-1)" class="px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-100 disabled:opacity-40 font-medium">Sebelumnya</button>
           <span id="pageIndicator" class="font-semibold text-slate-700 px-2">Hal 1 / 1</span>
-          <button id="btnNextPage" onclick="changePage(1)" class="px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-100 disabled:opacity-40 font-medium">Berikutnya</button>
+          <button type="button" id="btnNextPage" onclick="changePage(1)" class="px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-100 disabled:opacity-40 font-medium">Berikutnya</button>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- MODAL: Bulk Add Confirmation (when filtered results span multiple pages) -->
+  <!-- MODAL: Bulk Add Confirmation -->
   <div id="bulkRabModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeBulkRabModal()">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="font-bold text-sm">Tambahkan Semua Produk ke Simulasi RAB</h3>
-        <button onclick="closeBulkRabModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none">&times;</button>
+        <button type="button" onclick="closeBulkRabModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none">&times;</button>
       </div>
       <div class="p-5 flex flex-col gap-3 text-xs">
         <p class="text-slate-600">Pilih cakupan produk yang ingin dimasukkan ke daftar <strong>Simulasi RAB</strong> (item yang sudah ada di RAB akan ditambah Qty +1):</p>
-        <button id="btnBulkAddCurrentPage" class="w-full p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 hover:bg-emerald-100 text-left transition">
+        <button type="button" id="btnBulkAddCurrentPage" class="w-full p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 hover:bg-emerald-100 text-left transition">
           <div class="font-bold text-emerald-900 text-sm" id="lblBulkCurrentPage">Halaman Aktif (50 Produk)</div>
           <div class="text-emerald-700 mt-0.5">Hanya menambahkan produk yang sedang tampil pada halaman ini.</div>
         </button>
-        <button id="btnBulkAddAllFiltered" class="w-full p-3.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-left transition">
+        <button type="button" id="btnBulkAddAllFiltered" class="w-full p-3.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-left transition">
           <div class="font-bold text-slate-800 text-sm" id="lblBulkAllFiltered">Seluruh Hasil Filter (0 Produk)</div>
           <div class="text-slate-500 mt-0.5">Menambahkan semua produk yang cocok dengan filter/pencarian saat ini.</div>
         </button>
@@ -314,7 +317,7 @@
     <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="font-bold text-base">Sync / Upload File Excel Master Dagang</h3>
-        <button onclick="closeSyncModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+        <button type="button" onclick="closeSyncModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
       </div>
       <div class="p-6 flex flex-col gap-4 text-xs">
         <p class="text-slate-600 leading-relaxed">
@@ -353,7 +356,7 @@
           <h3 class="font-bold text-base">Daftar Zona Harga Wilayah Kabupaten / Kota (Zona 1 – 13)</h3>
           <p class="text-[11px] text-slate-400">Klik "Terapkan Zona" untuk mengaktifkan harga wilayah tujuan di seluruh katalog & RAB</p>
         </div>
-        <button onclick="closeZoneLookupModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+        <button type="button" onclick="closeZoneLookupModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
       </div>
       <div class="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap gap-2">
         <input type="text" id="modalWilayahSearch" placeholder="Ketik nama Kabupaten, Kota, atau Provinsi..." class="flex-1 min-w-[220px] px-3.5 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -393,7 +396,7 @@
           <span id="modalSku" class="text-xs font-mono bg-indigo-600 px-2 py-0.5 rounded text-white">SKU</span>
           <span id="modalKategori" class="text-xs text-slate-300 ml-2">Kategori</span>
         </div>
-        <button onclick="closeDetailModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none">&times;</button>
+        <button type="button" onclick="closeDetailModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none">&times;</button>
       </div>
 
       <div class="p-6 overflow-y-auto custom-scroll flex flex-col gap-5">
@@ -417,9 +420,9 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 mt-4">
-              <button id="modalEditBtn" class="text-xs bg-sky-600 hover:bg-sky-500 text-white px-3.5 py-2 rounded-lg font-semibold transition">Edit Produk & Atribut</button>
-              <button id="modalCopyBtn" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-2 rounded-lg font-medium transition">Salin Info</button>
-              <button id="modalAddCartBtn" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-lg font-semibold transition">+ Tambah ke Simulasi RAB</button>
+              <button type="button" id="modalEditBtn" class="text-xs bg-sky-600 hover:bg-sky-500 text-white px-3.5 py-2 rounded-lg font-semibold transition">Edit Produk & Atribut</button>
+              <button type="button" id="modalCopyBtn" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-2 rounded-lg font-medium transition">Salin Info</button>
+              <button type="button" id="modalAddCartBtn" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-lg font-semibold transition">+ Tambah ke Simulasi RAB</button>
             </div>
           </div>
         </div>
@@ -448,7 +451,7 @@
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="font-bold text-base" id="editorModalTitle">Edit Produk & Atribut</h3>
-        <button onclick="closeEditorModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+        <button type="button" onclick="closeEditorModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
       </div>
 
       <form id="productEditorForm" class="p-6 overflow-y-auto custom-scroll flex flex-col gap-5 text-xs">
@@ -568,6 +571,11 @@
           <p class="text-[11px] text-amber-300" id="rabHeaderSubtitle">Menggunakan Harga Zona 1 ("Harga Inc Ongkir")</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <!-- Kab/Kota Selector inside RAB -->
+          <select id="rabKabKotaSelect" class="bg-slate-800 border border-slate-700 text-slate-200 rounded-lg px-2.5 py-1.5 text-xs max-w-[210px] focus:outline-none">
+            <option value="">-- Pilih Kab/Kota (Opsional) --</option>
+          </select>
+
           <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
             <span class="text-slate-400 mr-1.5">Zona RAB:</span>
             <select id="rabZoneSelect" class="bg-transparent text-amber-400 font-bold focus:outline-none cursor-pointer">
@@ -586,10 +594,10 @@
               <option value="13" class="bg-slate-900">Zona 13</option>
             </select>
           </div>
-          <button onclick="resetCustomRabPrices()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg text-xs">Reset ke Harga Zona</button>
-          <button onclick="window.print()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-semibold">Cetak / PDF</button>
-          <button onclick="exportRabExcel()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold shadow">Export Excel RAB</button>
-          <button onclick="closeRabModal()" class="text-slate-400 hover:text-white text-2xl leading-none ml-2">&times;</button>
+          <button type="button" onclick="resetCustomRabPrices()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg text-xs">Reset ke Harga Zona</button>
+          <button type="button" onclick="window.print()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-semibold">Cetak / PDF</button>
+          <button type="button" onclick="exportRabExcel()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold shadow">Export Excel RAB</button>
+          <button type="button" onclick="closeRabModal()" class="text-slate-400 hover:text-white text-2xl leading-none ml-2">&times;</button>
         </div>
       </div>
 
@@ -597,7 +605,7 @@
         <span class="font-semibold text-slate-700">Tambah Cepat ke RAB:</span>
         <input type="text" id="rabQuickAddInput" list="rabProductDatalist" placeholder="Ketik SKU atau Nama Barang..." class="flex-1 min-w-[260px] px-3 py-1.5 border border-slate-300 rounded-lg bg-white focus:outline-none" />
         <datalist id="rabProductDatalist"></datalist>
-        <button onclick="quickAddFromRabInput()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg">+ Tambah Item</button>
+        <button type="button" onclick="quickAddFromRabInput()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg">+ Tambah Item</button>
       </div>
 
       <div class="hidden print:block px-4 pt-3 pb-1">
@@ -638,7 +646,7 @@
       </div>
 
       <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs no-print">
-        <button onclick="clearCart()" class="px-3.5 py-1.5 text-rose-600 border border-rose-200 bg-white hover:bg-rose-50 rounded-lg font-semibold">Kosongkan Semua Item RAB</button>
+        <button type="button" onclick="clearCart()" class="px-3.5 py-1.5 text-rose-600 border border-rose-200 bg-white hover:bg-rose-50 rounded-lg font-semibold">Kosongkan Semua Item RAB</button>
         <div class="text-slate-500">Kolom <strong>Qty</strong> dan <strong>"Harga Inc Ongkir"</strong> dapat diubah langsung atau otomatis mengikuti zona wilayah.</div>
       </div>
     </div>
@@ -649,7 +657,7 @@
     let zoneRegions = [];
     let filteredProducts = [];
     let activeZone = 1;
-    let selectedRegion = null;
+    let selectedRegionIdx = -1;
     let viewMode = 'grid';
     let currentPage = 1;
     let pageSize = 50;
@@ -669,7 +677,7 @@
 
     const PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#f8fafc"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="11">Tanpa Foto</text></svg>`);
 
-    const DB_NAME = 'MasterDagangNonBukuDB_v4';
+    const DB_NAME = 'MasterDagangNonBukuDB_v5';
     const STORE_NAME = 'catalog_store';
 
     function showToast(msg) {
@@ -693,16 +701,20 @@
     }
 
     async function saveStateToDB() {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        store.put(allProducts, 'products');
-        store.put(zoneRegions, 'regions');
-        store.put(cart, 'cart');
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
+      try {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          store.put(allProducts, 'products');
+          store.put(zoneRegions, 'regions');
+          store.put(cart, 'cart');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        console.warn('IndexedDB save failed:', e);
+      }
     }
 
     async function loadStateFromDB() {
@@ -722,6 +734,12 @@
       });
     }
 
+    async function resetDatabaseCache() {
+      if (!confirm('Hapus seluruh cache database di browser dan kembali ke layar awal?')) return;
+      indexedDB.deleteDatabase(DB_NAME);
+      location.reload();
+    }
+
     function formatRp(num) {
       if (num === null || num === undefined || isNaN(num)) return 'Rp 0';
       return 'Rp ' + Number(num).toLocaleString('id-ID');
@@ -732,10 +750,10 @@
     }
 
     function normalizeZipPath(target) {
-      let clean = target.replace(/^\/+/, '');
-      if (clean.startsWith('../')) clean = 'xl/' + clean.replace(/^\.\.\//, '');
-      else if (!clean.startsWith('xl/')) clean = 'xl/' + clean;
-      return clean;
+      let clean = String(target || '').replace(/^\/+/, '').replace(/\\/g, '/');
+      clean = clean.replace(/^(\.\.\/)+/, '');
+      if (clean.startsWith('xl/')) return clean;
+      return 'xl/' + clean;
     }
 
     function compressImageBlob(blob) {
@@ -793,7 +811,9 @@
           const masterSheet = sheets.find(s => s.getAttribute('name') === 'Master Dagang Non Buku') || sheets[0];
           if (masterSheet) {
             const rid = masterSheet.getAttribute('r:id') || masterSheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
-            if (rid && wbRidMap[rid]) targetSheetPath = wbRidMap[rid];
+            if (rid && wbRidMap[rid] && zip.file(wbRidMap[rid])) {
+              targetSheetPath = wbRidMap[rid];
+            }
           }
         }
 
@@ -890,6 +910,12 @@
           return cell ? cell.v : '';
         };
 
+        const getCellText = (r0, c0) => {
+          const cell = ws[XLSX.utils.encode_cell({ r: r0, c: c0 })];
+          if (!cell) return '';
+          return (cell.w !== undefined && cell.w !== null) ? String(cell.w) : String(cell.v ?? '');
+        };
+
         let headerRow0 = 3;
         const headersMap = {};
         for (let r0 = range.s.r; r0 <= Math.min(range.s.r + 12, range.e.r); r0++) {
@@ -931,8 +957,8 @@
 
         const incomingItems = [];
         for (let r0 = headerRow0 + 1; r0 <= range.e.r; r0++) {
-          const nama = String(getCellVal(r0, idxNama) ?? '').trim();
-          const sku = String(getCellVal(r0, idxSku) ?? '').trim();
+          const nama = getCellText(r0, idxNama).trim();
+          const sku = getCellText(r0, idxSku).trim();
           if (!nama && !sku) continue;
 
           const excelRow1Based = r0 + 1;
@@ -944,14 +970,14 @@
           const programs = [];
           progCols.forEach(pc => {
             if (pc.idx >= 0) {
-              const val = String(getCellVal(r0, pc.idx) ?? '').trim();
+              const val = getCellText(r0, pc.idx).trim();
               if (val && val !== '-' && val !== '0') programs.push(pc.name);
             }
           });
 
           const cleanVal = (cIdx) => {
             if (cIdx < 0) return '';
-            const s = String(getCellVal(r0, cIdx) ?? '').trim();
+            const s = getCellText(r0, cIdx).trim();
             return (s === '-' || s === 'undefined') ? '' : s;
           };
 
@@ -1024,7 +1050,7 @@
             }
           });
           allProducts = Array.from(existingMap.values());
-          alert(`Sync Berhasil!\n• ${updatedCount} produk diperbarui\n• ${addedCount} produk baru ditambahkan`);
+          showToast(`Sync: ${updatedCount} diperbarui, ${addedCount} baru ditambahkan`);
         } else {
           allProducts = incomingItems;
         }
@@ -1092,10 +1118,18 @@
         `Database: ${allProducts.length.toLocaleString('id-ID')} SKU (${withImgCount.toLocaleString('id-ID')} Foto) • ${zoneRegions.length} Kab/Kota`;
       document.getElementById('statWilayah').textContent = zoneRegions.length.toLocaleString('id-ID');
 
+      populateRabRegionSelect();
       populateFilterOptions();
       populateRabQuickDatalist();
       applyFilters();
       updateCartBadge();
+    }
+
+    function populateRabRegionSelect() {
+      const sel = document.getElementById('rabKabKotaSelect');
+      sel.innerHTML = `<option value="">-- Pilih Kab/Kota Tujuan --</option>` +
+        zoneRegions.map((r, idx) => `<option value="${idx}">${r.kab} (${r.prov}) - Zona ${r.zoneNum}</option>`).join('');
+      if (selectedRegionIdx >= 0) sel.value = String(selectedRegionIdx);
     }
 
     function renderKabKotaSuggestions(query) {
@@ -1107,15 +1141,20 @@
       }
 
       const q = query.trim().toLowerCase();
-      const matches = q
-        ? zoneRegions.filter(r => `${r.kab} ${r.prov} zona ${r.zoneNum}`.toLowerCase().includes(q))
-        : zoneRegions.slice(0, 40);
+      const matchedEntries = [];
+      for (let i = 0; i < zoneRegions.length; i++) {
+        const r = zoneRegions[i];
+        if (!q || `${r.kab} ${r.prov} zona ${r.zoneNum}`.toLowerCase().includes(q)) {
+          matchedEntries.push({ r, idx: i });
+          if (matchedEntries.length >= 60) break;
+        }
+      }
 
-      if (!matches.length) {
+      if (!matchedEntries.length) {
         dd.innerHTML = `<div class="p-3 text-xs text-slate-400">Kabupaten/Kota "${query}" tidak ditemukan.</div>`;
       } else {
-        dd.innerHTML = matches.slice(0, 60).map(r => `
-          <div onclick='selectRegion(${JSON.stringify(r).replace(/'/g, "&apos;")})' class="px-3.5 py-2.5 hover:bg-indigo-50 cursor-pointer flex items-center justify-between gap-2 transition">
+        dd.innerHTML = matchedEntries.map(({ r, idx }) => `
+          <div onclick="selectRegionByIdx(${idx})" class="px-3.5 py-2.5 hover:bg-indigo-50 cursor-pointer flex items-center justify-between gap-2 transition">
             <div>
               <div class="text-xs font-bold text-slate-800">${r.kab}</div>
               <div class="text-[11px] text-slate-500">${r.prov}</div>
@@ -1127,10 +1166,14 @@
       dd.classList.remove('hidden');
     }
 
-    function selectRegion(regionObj) {
-      selectedRegion = regionObj;
+    function selectRegionByIdx(idx) {
+      const regionObj = zoneRegions[idx];
+      if (!regionObj) return;
+      selectedRegionIdx = idx;
       activeZone = regionObj.zoneNum;
       document.getElementById('activeZoneSelect').value = String(activeZone);
+      document.getElementById('rabZoneSelect').value = String(activeZone);
+      document.getElementById('rabKabKotaSelect').value = String(idx);
       document.getElementById('kabKotaInput').value = `${regionObj.kab} — Zona ${regionObj.zoneNum}`;
       document.getElementById('clearKabBtn').classList.remove('hidden');
       document.getElementById('kabKotaDropdown').classList.add('hidden');
@@ -1142,11 +1185,15 @@
       document.getElementById('bannerZoneLabel').textContent = `Zona Harga ${activeZone}`;
 
       applyFilters();
+      if (!document.getElementById('rabModal').classList.contains('hidden')) {
+        renderRabTable();
+      }
     }
 
     function clearSelectedRegion() {
-      selectedRegion = null;
+      selectedRegionIdx = -1;
       document.getElementById('kabKotaInput').value = '';
+      document.getElementById('rabKabKotaSelect').value = '';
       document.getElementById('clearKabBtn').classList.add('hidden');
       document.getElementById('kabKotaDropdown').classList.add('hidden');
       document.getElementById('activeRegionBanner').classList.add('hidden');
@@ -1175,15 +1222,18 @@
       const prov = document.getElementById('modalWilayahProvFilter').value;
       const zFilter = document.getElementById('modalWilayahZoneFilter').value;
 
-      const list = zoneRegions.filter(r => {
-        if (prov && r.prov !== prov) return false;
-        if (zFilter && String(r.zoneNum) !== zFilter) return false;
-        if (q && !`${r.kab} ${r.prov} zona ${r.zoneNum}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
+      const list = [];
+      for (let i = 0; i < zoneRegions.length; i++) {
+        const r = zoneRegions[i];
+        if (prov && r.prov !== prov) continue;
+        if (zFilter && String(r.zoneNum) !== zFilter) continue;
+        if (q && !`${r.kab} ${r.prov} zona ${r.zoneNum}`.toLowerCase().includes(q)) continue;
+        list.push({ r, idx: i });
+        if (list.length >= 250) break;
+      }
 
       const tbody = document.getElementById('wilayahTableBody');
-      tbody.innerHTML = list.slice(0, 250).map(r => `
+      tbody.innerHTML = list.map(({ r, idx }) => `
         <tr class="hover:bg-indigo-50/50">
           <td class="p-2.5 text-slate-600">${r.prov}</td>
           <td class="p-2.5 font-semibold text-slate-800">${r.kab}</td>
@@ -1191,7 +1241,7 @@
             <span class="px-2.5 py-0.5 rounded-full font-bold text-[11px] bg-amber-100 text-amber-800 border border-amber-300">Zona ${r.zoneNum}</span>
           </td>
           <td class="p-2.5 text-right">
-            <button onclick='selectRegion(${JSON.stringify(r).replace(/'/g, "&apos;")}); closeZoneLookupModal();' class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-semibold">Terapkan Zona</button>
+            <button type="button" onclick="selectRegionByIdx(${idx}); closeZoneLookupModal();" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-semibold">Terapkan Zona</button>
           </td>
         </tr>
       `).join('');
@@ -1315,10 +1365,10 @@
                     <div class="text-sm font-bold text-emerald-700">${formatRp(price)}</div>
                   </div>
                   <div class="flex items-center gap-1">
-                    <button onclick="openProductEditor('${safeSku}')" class="p-1.5 text-slate-500 hover:text-sky-600 hover:bg-sky-50 rounded-lg transition" title="Edit Produk & Atribut">
+                    <button type="button" onclick="openProductEditor('${safeSku}')" class="p-1.5 text-slate-500 hover:text-sky-600 hover:bg-sky-50 rounded-lg transition" title="Edit Produk & Atribut">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                     </button>
-                    <button onclick="addToCart('${safeSku}', true)" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold rounded-lg transition">+ RAB</button>
+                    <button type="button" onclick="addToCart('${safeSku}', true)" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold rounded-lg transition">+ RAB</button>
                   </div>
                 </div>
               </div>
@@ -1336,7 +1386,7 @@
         const safeSku = p.sku.replace(/'/g, "\\'");
         const hidden = p.hiddenAttrs || [];
         return `
-          <tr class="hover:bg-indigo-50/40 transition">
+          <tr class="hover:bg-indigo-50/40 transition group">
             <td class="p-2.5 text-slate-500 font-medium">${p.no}</td>
             <td class="p-2.5">
               <img src="${imgSrc}" loading="lazy" onclick="openDetailModal('${safeSku}')" class="w-11 h-11 object-contain bg-white border border-slate-200 rounded p-0.5 cursor-pointer" />
@@ -1354,16 +1404,15 @@
             <td class="p-2.5 text-slate-600">${p.uom}</td>
             <td class="p-2.5 text-right font-bold text-emerald-700 bg-indigo-50/30">${formatRp(price)}</td>
             <td class="p-2.5 text-right text-slate-600">${formatRp(priceZ13)}</td>
-            <td class="p-2.5 text-center whitespace-nowrap">
-              <button onclick="openProductEditor('${safeSku}')" class="px-2 py-1 text-[11px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded font-medium mr-1">Edit</button>
-              <button onclick="addToCart('${safeSku}', true)" class="px-2 py-1 text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white rounded font-semibold">+ RAB</button>
+            <td class="p-2.5 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-indigo-50 shadow-[-4px_0_8px_rgba(0,0,0,0.04)]">
+              <button type="button" onclick="openProductEditor('${safeSku}')" class="px-2 py-1 text-[11px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded font-medium mr-1">Edit</button>
+              <button type="button" onclick="addToCart('${safeSku}', true)" class="px-2.5 py-1 text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white rounded font-semibold">+ RAB</button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    // Bulk Add All Displayed / Filtered Products to RAB
     function executeBulkAdd(itemsList) {
       if (!itemsList.length) return;
       const cartMap = new Map(cart.map(c => [c.sku, c]));
@@ -1387,12 +1436,10 @@
         return;
       }
       const pageSlice = getCurrentPageSlice();
-      // Jika total hasil filter muat dalam 1 halaman, langsung tambahkan semua tanpa popup tambahan
       if (filteredProducts.length <= pageSize) {
         executeBulkAdd(filteredProducts);
         return;
       }
-      // Jika lebih dari 1 halaman, beri pilihan halaman ini saja atau seluruh hasil filter
       document.getElementById('lblBulkCurrentPage').textContent = `Halaman Ini Saja (${pageSlice.length} Produk)`;
       document.getElementById('lblBulkAllFiltered').textContent = `Seluruh Hasil Filter (${filteredProducts.length.toLocaleString('id-ID')} Produk)`;
 
@@ -1746,6 +1793,7 @@
 
     function openRabModal() {
       document.getElementById('rabZoneSelect').value = String(activeZone);
+      document.getElementById('rabKabKotaSelect').value = selectedRegionIdx >= 0 ? String(selectedRegionIdx) : '';
       renderRabTable();
       document.getElementById('rabModal').classList.remove('hidden');
     }
@@ -1793,7 +1841,8 @@
 
     function renderRabTable() {
       const zIdx = activeZone - 1;
-      const regionInfo = selectedRegion ? ` • Wilayah: ${selectedRegion.kab} (${selectedRegion.prov})` : '';
+      const selReg = selectedRegionIdx >= 0 ? zoneRegions[selectedRegionIdx] : null;
+      const regionInfo = selReg ? ` • Wilayah: ${selReg.kab} (${selReg.prov})` : '';
       const subText = `Menggunakan Harga Zona ${activeZone} ("Harga Inc Ongkir" & PPN)${regionInfo}`;
       document.getElementById('rabHeaderSubtitle').textContent = subText;
       document.getElementById('rabPrintSubtitle').textContent = subText;
@@ -1845,7 +1894,7 @@
               ${formatRp(rowTotal)}
             </td>
             <td class="border border-slate-400 p-2 text-center no-print">
-              <button onclick="removeRabRow(${idx})" class="text-rose-600 hover:bg-rose-100 px-2 py-1 rounded font-bold">&times;</button>
+              <button type="button" onclick="removeRabRow(${idx})" class="text-rose-600 hover:bg-rose-100 px-2 py-1 rounded font-bold">&times;</button>
             </td>
           </tr>
         `;
@@ -1898,7 +1947,8 @@
       const ws = XLSX.utils.aoa_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, `Simulasi_RAB_Zona_${activeZone}`);
-      const regionSuffix = selectedRegion ? `_${selectedRegion.kab.replace(/[^a-zA-Z0-9]/g, '_')}` : '';
+      const selReg = selectedRegionIdx >= 0 ? zoneRegions[selectedRegionIdx] : null;
+      const regionSuffix = selReg ? `_${selReg.kab.replace(/[^a-zA-Z0-9]/g, '_')}` : '';
       XLSX.writeFile(wb, `Simulasi_RAB_Zona_${activeZone}${regionSuffix}.xlsx`);
     }
 
@@ -1936,10 +1986,20 @@
 
     document.getElementById('activeZoneSelect').addEventListener('change', (e) => {
       activeZone = parseInt(e.target.value, 10);
-      if (selectedRegion && selectedRegion.zoneNum !== activeZone) {
+      if (selectedRegionIdx >= 0 && zoneRegions[selectedRegionIdx]?.zoneNum !== activeZone) {
         clearSelectedRegion();
       }
       applyFilters();
+    });
+
+    document.getElementById('rabKabKotaSelect').addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (val === '') {
+        clearSelectedRegion();
+        renderRabTable();
+      } else {
+        selectRegionByIdx(parseInt(val, 10));
+      }
     });
 
     document.getElementById('rabZoneSelect').addEventListener('change', (e) => {
