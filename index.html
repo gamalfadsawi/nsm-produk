@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NSM Produk</title>
+  <title>Master Dagang Non Buku — Katalog, Zonasi Kab/Kota & Simulasi RAB</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -32,7 +32,7 @@
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-lg shadow">M</div>
         <div>
-          <h1 class="text-base font-bold leading-tight tracking-tight">NSM Produk</h1>
+          <h1 class="text-base font-bold leading-tight tracking-tight">Master Dagang Non Buku</h1>
           <p class="text-[11px] text-slate-400" id="dbStatus">Belum ada database dimuat • Unggah file Excel untuk memulai</p>
         </div>
       </div>
@@ -90,6 +90,12 @@
       </div>
     </div>
   </header>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-2.5 transition-all no-print">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toastText">Produk ditambahkan ke Simulasi RAB</span>
+  </div>
 
   <!-- Loading Overlay -->
   <div id="loadingOverlay" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -194,6 +200,10 @@
               <button id="btnViewTable" onclick="setViewMode('table')" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">Tabel Lengkap</button>
             </div>
 
+            <button onclick="addAllDisplayedToRab()" id="btnBulkAddRabTop" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg font-semibold transition shadow-sm" title="Masukkan seluruh produk yang tampil ke Simulasi RAB">
+              + Semua ke RAB
+            </button>
+
             <button onclick="exportMasterExcel()" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg font-medium transition">Export Master</button>
             <button onclick="resetFilters()" class="text-xs text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-lg font-medium border border-rose-200 transition">Reset</button>
           </div>
@@ -246,7 +256,14 @@
                 <th class="p-3">Satuan</th>
                 <th class="p-3 text-right bg-indigo-900" id="thActiveZone">Harga Zona 1</th>
                 <th class="p-3 text-right">Zona 13</th>
-                <th class="p-3 text-center">Aksi</th>
+                <th class="p-3 text-center whitespace-nowrap">
+                  <div class="inline-flex items-center justify-center gap-1.5">
+                    <span>AKSI</span>
+                    <button type="button" onclick="addAllDisplayedToRab()" class="bg-emerald-500 hover:bg-emerald-400 text-white text-[10px] font-bold px-2 py-0.5 rounded normal-case tracking-normal shadow-xs transition" title="Tambahkan semua produk yang tampil ke Simulasi RAB">
+                      + Semua RAB
+                    </button>
+                  </div>
+                </th>
               </tr>
             </thead>
             <tbody id="tableBody" class="divide-y divide-slate-200"></tbody>
@@ -270,6 +287,27 @@
       </div>
     </div>
   </main>
+
+  <!-- MODAL: Bulk Add Confirmation (when filtered results span multiple pages) -->
+  <div id="bulkRabModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeBulkRabModal()">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm">Tambahkan Semua Produk ke Simulasi RAB</h3>
+        <button onclick="closeBulkRabModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="p-5 flex flex-col gap-3 text-xs">
+        <p class="text-slate-600">Pilih cakupan produk yang ingin dimasukkan ke daftar <strong>Simulasi RAB</strong> (item yang sudah ada di RAB akan ditambah Qty +1):</p>
+        <button id="btnBulkAddCurrentPage" class="w-full p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 hover:bg-emerald-100 text-left transition">
+          <div class="font-bold text-emerald-900 text-sm" id="lblBulkCurrentPage">Halaman Aktif (50 Produk)</div>
+          <div class="text-emerald-700 mt-0.5">Hanya menambahkan produk yang sedang tampil pada halaman ini.</div>
+        </button>
+        <button id="btnBulkAddAllFiltered" class="w-full p-3.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-left transition">
+          <div class="font-bold text-slate-800 text-sm" id="lblBulkAllFiltered">Seluruh Hasil Filter (0 Produk)</div>
+          <div class="text-slate-500 mt-0.5">Menambahkan semua produk yang cocok dengan filter/pencarian saat ini.</div>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL 1: Sync / Import Excel Mode Selector -->
   <div id="syncModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeSyncModal()">
@@ -405,7 +443,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: Product Editor (Edit Product, Toggle/Delete Standard Attributes, Add/Delete Custom Attributes) -->
+  <!-- MODAL 4: Product Editor -->
   <div id="editorModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeEditorModal()">
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
@@ -484,13 +522,11 @@
           <textarea id="editSpek" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg"></textarea>
         </div>
 
-        <!-- 13 Zone Prices -->
         <div>
           <div class="font-bold text-slate-700 uppercase tracking-wider mb-2">Harga Include PPN & Ongkir per Zona (Zona 1 – Zona 13)</div>
           <div id="editZoneInputs" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2"></div>
         </div>
 
-        <!-- Manage Built-in & Custom Attributes (Add / Delete Attributes) -->
         <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -502,13 +538,11 @@
             </button>
           </div>
 
-          <!-- Toggle visibility / delete built-in meta fields -->
           <div>
             <div class="text-[11px] font-semibold text-slate-600 mb-1.5">Atribut Bawaan Aktif (hapus centang untuk menghapus atribut dari tampilan produk):</div>
             <div id="builtinAttrToggles" class="flex flex-wrap gap-3 text-xs"></div>
           </div>
 
-          <!-- Dynamic Custom Attributes -->
           <div id="customAttrsContainer" class="flex flex-col gap-2"></div>
         </div>
 
@@ -525,7 +559,7 @@
     </div>
   </div>
 
-  <!-- MODAL 5: Simulasi RAB Full Table Modal (Matches image_9d985d.png) -->
+  <!-- MODAL 5: Simulasi RAB Full Table Modal -->
   <div id="rabModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-2 sm:p-5" onclick="if(event.target===this) closeRabModal()">
     <div class="bg-white rounded-2xl max-w-[1580px] w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 no-print">
@@ -534,7 +568,6 @@
           <p class="text-[11px] text-amber-300" id="rabHeaderSubtitle">Menggunakan Harga Zona 1 ("Harga Inc Ongkir")</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Kab/Kota Selector inside RAB -->
           <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
             <span class="text-slate-400 mr-1.5">Zona RAB:</span>
             <select id="rabZoneSelect" class="bg-transparent text-amber-400 font-bold focus:outline-none cursor-pointer">
@@ -560,7 +593,6 @@
         </div>
       </div>
 
-      <!-- Quick Add Search Inside RAB -->
       <div class="px-6 py-2.5 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center gap-2 text-xs no-print">
         <span class="font-semibold text-slate-700">Tambah Cepat ke RAB:</span>
         <input type="text" id="rabQuickAddInput" list="rabProductDatalist" placeholder="Ketik SKU atau Nama Barang..." class="flex-1 min-w-[260px] px-3 py-1.5 border border-slate-300 rounded-lg bg-white focus:outline-none" />
@@ -568,13 +600,11 @@
         <button onclick="quickAddFromRabInput()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg">+ Tambah Item</button>
       </div>
 
-      <!-- Print Header (only visible when printing) -->
       <div class="hidden print:block px-4 pt-3 pb-1">
         <h2 class="text-base font-bold text-slate-900">RENCANA ANGGARAN BIAYA (SIMULASI RAB)</h2>
         <p class="text-xs text-slate-700" id="rabPrintSubtitle">Zona 1</p>
       </div>
 
-      <!-- RAB Table matching image_9d985d.png exact column headers -->
       <div class="flex-1 overflow-auto custom-scroll p-4">
         <table class="w-full border-collapse border border-slate-400 text-xs">
           <thead>
@@ -616,15 +646,16 @@
 
   <script>
     let allProducts = [];
-    let zoneRegions = []; // { provId, prov, kabId, kab, zoneNum }
+    let zoneRegions = [];
     let filteredProducts = [];
     let activeZone = 1;
     let selectedRegion = null;
     let viewMode = 'grid';
     let currentPage = 1;
     let pageSize = 50;
-    let cart = []; // { sku, qty, customPrice: number|null }
+    let cart = [];
     let editorTempImg = '';
+    let toastTimer = null;
 
     const BUILTIN_ATTRS = [
       { key: 'merek', label: 'Merek' },
@@ -640,6 +671,14 @@
 
     const DB_NAME = 'MasterDagangNonBukuDB_v4';
     const STORE_NAME = 'catalog_store';
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
 
     function openDB() {
       return new Promise((resolve, reject) => {
@@ -724,7 +763,6 @@
       });
     }
 
-    // Parse Excel (Master Dagang Non Buku + zona kab kota + Place-in-Cell images)
     async function processExcelFile(file, mode = 'replace') {
       closeSyncModal();
       const overlay = document.getElementById('loadingOverlay');
@@ -841,7 +879,6 @@
 
         const workbook = XLSX.read(arrayBuffer, { type: 'array' });
 
-        // 1. Sheet Master Dagang Non Buku
         const masterSheetName = workbook.SheetNames.includes('Master Dagang Non Buku')
           ? 'Master Dagang Non Buku'
           : workbook.SheetNames[0];
@@ -992,7 +1029,6 @@
           allProducts = incomingItems;
         }
 
-        // 2. Parse Sheet 'zona kab kota' (filter strictly rows with valid 'Zona X')
         const zonaSheetName = workbook.SheetNames.find(s => s.toLowerCase().includes('zona'));
         if (zonaSheetName) {
           const zWs = workbook.Sheets[zonaSheetName];
@@ -1062,7 +1098,6 @@
       updateCartBadge();
     }
 
-    // Custom Searchable Kab/Kota Dropdown Logic
     function renderKabKotaSuggestions(query) {
       const dd = document.getElementById('kabKotaDropdown');
       if (!zoneRegions.length) {
@@ -1117,7 +1152,6 @@
       document.getElementById('activeRegionBanner').classList.add('hidden');
     }
 
-    // Zone Lookup Modal
     function openZoneLookupModal() {
       if (!zoneRegions.length) {
         alert('Data sheet "zona kab kota" belum dimuat. Silakan unggah file Excel terlebih dahulu.');
@@ -1163,7 +1197,6 @@
       `).join('');
     }
 
-    // Filters & Rendering
     function populateFilterOptions() {
       const fillSelect = (id, values, label) => {
         const sel = document.getElementById(id);
@@ -1223,9 +1256,16 @@
       const avg = validPrices.length ? validPrices.reduce((a, b) => a + b, 0) / validPrices.length : 0;
       document.getElementById('statAvgPrice').textContent = formatRp(Math.round(avg));
       document.getElementById('thActiveZone').textContent = `Harga Zona ${activeZone}`;
+      document.getElementById('btnBulkAddRabTop').textContent = `+ Semua ke RAB (${filteredProducts.length.toLocaleString('id-ID')})`;
 
       currentPage = 1;
       renderProducts();
+    }
+
+    function getCurrentPageSlice() {
+      const start = (currentPage - 1) * pageSize;
+      const end = Math.min(start + pageSize, filteredProducts.length);
+      return filteredProducts.slice(start, end);
     }
 
     function renderProducts() {
@@ -1278,7 +1318,7 @@
                     <button onclick="openProductEditor('${safeSku}')" class="p-1.5 text-slate-500 hover:text-sky-600 hover:bg-sky-50 rounded-lg transition" title="Edit Produk & Atribut">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                     </button>
-                    <button onclick="addToCart('${safeSku}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold rounded-lg transition">+ RAB</button>
+                    <button onclick="addToCart('${safeSku}', true)" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold rounded-lg transition">+ RAB</button>
                   </div>
                 </div>
               </div>
@@ -1316,11 +1356,59 @@
             <td class="p-2.5 text-right text-slate-600">${formatRp(priceZ13)}</td>
             <td class="p-2.5 text-center whitespace-nowrap">
               <button onclick="openProductEditor('${safeSku}')" class="px-2 py-1 text-[11px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded font-medium mr-1">Edit</button>
-              <button onclick="addToCart('${safeSku}')" class="px-2 py-1 text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white rounded font-semibold">+ RAB</button>
+              <button onclick="addToCart('${safeSku}', true)" class="px-2 py-1 text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white rounded font-semibold">+ RAB</button>
             </td>
           </tr>
         `;
       }).join('');
+    }
+
+    // Bulk Add All Displayed / Filtered Products to RAB
+    function executeBulkAdd(itemsList) {
+      if (!itemsList.length) return;
+      const cartMap = new Map(cart.map(c => [c.sku, c]));
+      itemsList.forEach(p => {
+        if (cartMap.has(p.sku)) {
+          cartMap.get(p.sku).qty += 1;
+        } else {
+          const item = { sku: p.sku, qty: 1, customPrice: null };
+          cart.push(item);
+          cartMap.set(p.sku, item);
+        }
+      });
+      updateCartBadge();
+      saveStateToDB();
+      showToast(`${itemsList.length.toLocaleString('id-ID')} produk ditambahkan ke Simulasi RAB!`);
+    }
+
+    function addAllDisplayedToRab() {
+      if (!filteredProducts.length) {
+        alert('Tidak ada produk yang tampil untuk ditambahkan.');
+        return;
+      }
+      const pageSlice = getCurrentPageSlice();
+      // Jika total hasil filter muat dalam 1 halaman, langsung tambahkan semua tanpa popup tambahan
+      if (filteredProducts.length <= pageSize) {
+        executeBulkAdd(filteredProducts);
+        return;
+      }
+      // Jika lebih dari 1 halaman, beri pilihan halaman ini saja atau seluruh hasil filter
+      document.getElementById('lblBulkCurrentPage').textContent = `Halaman Ini Saja (${pageSlice.length} Produk)`;
+      document.getElementById('lblBulkAllFiltered').textContent = `Seluruh Hasil Filter (${filteredProducts.length.toLocaleString('id-ID')} Produk)`;
+
+      document.getElementById('btnBulkAddCurrentPage').onclick = () => {
+        closeBulkRabModal();
+        executeBulkAdd(pageSlice);
+      };
+      document.getElementById('btnBulkAddAllFiltered').onclick = () => {
+        closeBulkRabModal();
+        executeBulkAdd(filteredProducts);
+      };
+      document.getElementById('bulkRabModal').classList.remove('hidden');
+    }
+
+    function closeBulkRabModal() {
+      document.getElementById('bulkRabModal').classList.add('hidden');
     }
 
     function setViewMode(mode) {
@@ -1359,7 +1447,6 @@
       applyFilters();
     }
 
-    // Product Detail Modal
     function openDetailModal(sku) {
       const p = allProducts.find(x => x.sku === sku);
       if (!p) return;
@@ -1413,11 +1500,11 @@
       document.getElementById('modalCopyBtn').onclick = () => {
         const text = `${p.nama}\nSKU: ${p.sku} | TKDN: ${p.tkdn || '-'} | Satuan: ${p.uom}\nHarga Zona ${activeZone} (Inc. Ongkir & PPN): ${formatRp(p.prices[activeZone - 1])}\nSpesifikasi: ${p.spek}`;
         navigator.clipboard.writeText(text);
-        alert('Informasi produk & harga zona disalin ke clipboard!');
+        showToast('Informasi produk & harga zona disalin ke clipboard!');
       };
 
       document.getElementById('modalAddCartBtn').onclick = () => {
-        addToCart(p.sku);
+        addToCart(p.sku, true);
         closeDetailModal();
       };
 
@@ -1428,7 +1515,6 @@
       document.getElementById('detailModal').classList.add('hidden');
     }
 
-    // Product Editor (Add / Edit Product + Add/Delete Attributes)
     function openProductEditor(sku) {
       const isEdit = Boolean(sku);
       const p = isEdit ? allProducts.find(x => x.sku === sku) : null;
@@ -1463,7 +1549,6 @@
         </div>
       `).join('');
 
-      // Built-in attribute toggles
       const hidden = (isEdit && p.hiddenAttrs) ? p.hiddenAttrs : [];
       document.getElementById('builtinAttrToggles').innerHTML = BUILTIN_ATTRS.map(attr => `
         <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded border border-slate-300 cursor-pointer">
@@ -1472,7 +1557,6 @@
         </label>
       `).join('');
 
-      // Custom Attributes
       const attrContainer = document.getElementById('customAttrsContainer');
       attrContainer.innerHTML = '';
       const attrs = isEdit && p.customAttrs ? p.customAttrs : [];
@@ -1585,6 +1669,7 @@
       await saveStateToDB();
       initDashboardUI();
       closeEditorModal();
+      showToast('Perubahan produk disimpan!');
     });
 
     async function deleteCurrentProduct() {
@@ -1596,9 +1681,9 @@
       await saveStateToDB();
       initDashboardUI();
       closeEditorModal();
+      showToast(`Produk ${origSku} dihapus.`);
     }
 
-    // Export Updated Master Database to Excel
     function exportMasterExcel() {
       if (!allProducts.length) return;
       const headers = [
@@ -1623,13 +1708,16 @@
       XLSX.writeFile(wb, 'Master_Dagang_Non_Buku_Updated.xlsx');
     }
 
-    // Simulasi RAB Logic (Matches image_9d985d.png)
-    function addToCart(sku) {
+    function addToCart(sku, notify = false) {
       const existing = cart.find(c => c.sku === sku);
       if (existing) existing.qty += 1;
       else cart.push({ sku, qty: 1, customPrice: null });
       updateCartBadge();
       saveStateToDB();
+      if (notify) {
+        const p = allProducts.find(x => x.sku === sku);
+        showToast(`+1 "${p ? p.nama.slice(0, 35) : sku}" masuk ke RAB`);
+      }
     }
 
     function updateCartBadge() {
@@ -1651,7 +1739,7 @@
       const found = allProducts.find(p => p.sku.toLowerCase() === skuPart.toLowerCase()) ||
                     allProducts.find(p => `${p.sku} ${p.nama}`.toLowerCase().includes(val.toLowerCase()));
       if (!found) return alert('Produk tidak ditemukan di database.');
-      addToCart(found.sku);
+      addToCart(found.sku, false);
       document.getElementById('rabQuickAddInput').value = '';
       renderRabTable();
     }
@@ -1713,7 +1801,7 @@
 
       const tbody = document.getElementById('rabTableBody');
       if (!cart.length) {
-        tbody.innerHTML = `<tr><td colspan="13" class="border border-slate-400 p-8 text-center text-slate-400">Belum ada produk dalam Simulasi RAB. Klik <strong>+ RAB</strong> pada katalog atau gunakan pencarian cepat di atas.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="13" class="border border-slate-400 p-8 text-center text-slate-400">Belum ada produk dalam Simulasi RAB. Klik <strong>+ RAB</strong> atau <strong>+ Semua RAB</strong> pada katalog.</td></tr>`;
         document.getElementById('rabTotalQty').textContent = '0';
         document.getElementById('rabGrandTotal').textContent = 'Rp 0';
         return;
