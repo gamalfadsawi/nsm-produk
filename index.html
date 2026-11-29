@@ -18,7 +18,9 @@
     .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     @media print {
       .no-print { display: none !important; }
-      body { background: #fff; }
+      body { background: #fff !important; }
+      #rabModal { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
+      #rabModal > div { max-height: none !important; box-shadow: none !important; }
     }
   </style>
 </head>
@@ -26,7 +28,7 @@
 
   <!-- Top Navbar -->
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md no-print">
-    <div class="max-w-[1650px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-[1680px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-lg shadow">M</div>
         <div>
@@ -35,19 +37,22 @@
         </div>
       </div>
 
-      <!-- Kab/Kota Zone Lookup + Manual Zone Selector + Actions -->
+      <!-- Searchable Kab/Kota Dropdown + Zone Selector + Actions -->
       <div class="flex flex-wrap items-center gap-2">
-        <!-- Kab/Kota Lookup -->
-        <div class="relative flex items-center bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5">
-          <svg class="w-3.5 h-3.5 text-amber-400 mr-1.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          <input type="text" id="kabKotaInput" list="kabKotaDatalist" placeholder="Cari Kab/Kota tujuan..." class="bg-transparent text-xs text-white placeholder-slate-400 w-44 sm:w-52 focus:outline-none" />
-          <datalist id="kabKotaDatalist"></datalist>
-          <span id="kabKotaBadge" class="hidden ml-1.5 text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-1.5 py-0.5 rounded"></span>
+        <!-- Custom Searchable Kab/Kota Picker -->
+        <div class="relative" id="kabKotaWrapper">
+          <div class="flex items-center bg-slate-800 border border-slate-700 focus-within:border-amber-400 rounded-lg px-2.5 py-1.5">
+            <svg class="w-3.5 h-3.5 text-amber-400 mr-1.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <input type="text" id="kabKotaInput" autocomplete="off" placeholder="Ketik Kab/Kota (mis: Klaten)..." class="bg-transparent text-xs text-white placeholder-slate-400 w-44 sm:w-56 focus:outline-none" />
+            <button type="button" id="clearKabBtn" onclick="clearSelectedRegion()" class="hidden text-slate-400 hover:text-white text-xs ml-1">&times;</button>
+          </div>
+          <!-- Dropdown Suggestions -->
+          <div id="kabKotaDropdown" class="hidden absolute left-0 mt-1 w-80 sm:w-96 max-h-72 overflow-y-auto custom-scroll bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 z-50 divide-y divide-slate-100"></div>
         </div>
 
         <!-- Active Zone Dropdown -->
         <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5">
-          <span class="text-xs text-slate-400 mr-1.5 font-medium">Zona:</span>
+          <span class="text-xs text-slate-400 mr-1.5 font-medium">Zona Aktif:</span>
           <select id="activeZoneSelect" class="bg-transparent text-amber-400 font-bold text-xs sm:text-sm focus:outline-none cursor-pointer">
             <option value="1" class="bg-slate-900">Zona 1</option>
             <option value="2" class="bg-slate-900">Zona 2</option>
@@ -65,23 +70,19 @@
           </select>
         </div>
 
-        <!-- Cek Wilayah Modal Button -->
         <button onclick="openZoneLookupModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg transition">
-          Cek Zona Wilayah
+          Tabel Zona Wilayah
         </button>
 
-        <!-- Add New Product -->
         <button onclick="openProductEditor(null)" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow">
           + Produk
         </button>
 
-        <!-- Simulasi RAB Button -->
         <button onclick="openRabModal()" class="relative bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-2 transition shadow">
           <span>Simulasi RAB</span>
           <span id="cartBadge" class="bg-white text-emerald-700 font-bold px-1.5 py-0.5 rounded-full text-[11px]">0</span>
         </button>
 
-        <!-- Sync / Import Excel -->
         <button onclick="openSyncModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition shadow">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
           <span>Sync / Import Excel</span>
@@ -103,7 +104,7 @@
   </div>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-[1650px] w-full mx-auto px-4 py-5 flex flex-col gap-4 no-print">
+  <main class="flex-1 max-w-[1680px] w-full mx-auto px-4 py-5 flex flex-col gap-4 no-print">
 
     <!-- Empty State Upload Dropzone -->
     <div id="emptyDropzone" class="bg-white border-2 border-dashed border-indigo-300 rounded-2xl p-12 text-center shadow-sm my-auto">
@@ -123,15 +124,15 @@
     <!-- Dashboard Content -->
     <div id="dashboardContainer" class="hidden flex-col gap-4">
 
-      <!-- Active Region Banner (shown when a Kab/Kota is selected) -->
+      <!-- Active Region Banner -->
       <div id="activeRegionBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2">
-          <span class="bg-amber-500 text-white font-bold px-2 py-0.5 rounded uppercase text-[10px]">Wilayah Terpilih</span>
-          <span class="font-bold text-slate-800" id="bannerKabName">-</span>
-          <span class="text-slate-500" id="bannerProvName">-</span>
-          <span class="font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded" id="bannerZoneLabel">Zona 1</span>
+          <span class="bg-amber-500 text-white font-bold px-2 py-0.5 rounded uppercase text-[10px]">Wilayah Tujuan</span>
+          <span class="font-bold text-slate-800 text-sm" id="bannerKabName">-</span>
+          <span class="text-slate-600" id="bannerProvName">-</span>
+          <span class="font-bold text-indigo-700 bg-indigo-100 border border-indigo-200 px-2.5 py-0.5 rounded" id="bannerZoneLabel">Zona 1</span>
         </div>
-        <button onclick="clearSelectedRegion()" class="text-slate-500 hover:text-rose-600 font-medium underline">Reset Wilayah</button>
+        <button onclick="clearSelectedRegion()" class="text-slate-600 hover:text-rose-600 font-semibold underline">Hapus Pilihan Wilayah</button>
       </div>
 
       <!-- KPI Summary Cards -->
@@ -144,7 +145,7 @@
           <div class="text-[11px] font-medium text-slate-500 uppercase">Hasil Filter</div>
           <div class="text-xl font-bold text-indigo-600 mt-0.5" id="statFiltered">0</div>
         </div>
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm cursor-pointer hover:border-indigo-300" onclick="openZoneLookupModal()">
           <div class="text-[11px] font-medium text-slate-500 uppercase">Kab / Kota Terdata</div>
           <div class="text-xl font-bold text-slate-800 mt-0.5" id="statWilayah">0</div>
         </div>
@@ -178,7 +179,7 @@
 
             <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 bg-slate-50 border border-slate-300 px-2.5 py-2 rounded-lg cursor-pointer select-none">
               <input type="checkbox" id="filterOnlyTkdn" class="rounded text-indigo-600" />
-              <span>Bersertifikat TKDN</span>
+              <span>TKDN</span>
             </label>
 
             <select id="sortSelect" class="text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white text-slate-700 font-medium focus:outline-none">
@@ -279,14 +280,14 @@
       </div>
       <div class="p-6 flex flex-col gap-4 text-xs">
         <p class="text-slate-600 leading-relaxed">
-          Pilih mode sinkronisasi saat mengunggah file Excel baru (<strong>.xlsx</strong>). Sistem juga akan memperbarui referensi <strong>Zona Kabupaten/Kota</strong> jika tersedia di dalam file.
+          Unggah file Excel terbaru (<strong>.xlsx</strong>) untuk menambah atau memperbarui produk, harga 13 zona, foto Kolom K, serta data wilayah <strong>zona kab kota</strong>.
         </p>
 
         <label class="flex items-start gap-3 p-3.5 rounded-xl border-2 border-indigo-200 bg-indigo-50/50 cursor-pointer">
           <input type="radio" name="syncMode" value="merge" checked class="mt-0.5 text-indigo-600" />
           <div>
-            <div class="font-bold text-slate-800 text-sm">Sync / Update & Tambah Produk Baru (Disarankan)</div>
-            <div class="text-slate-600 mt-0.5">Memperbarui harga 13 zona, TKDN, spesifikasi, & gambar pada <strong>SKU yang cocok</strong>, menambahkan <strong>SKU baru</strong>, serta mempertahankan editan/atribut custom Anda.</div>
+            <div class="font-bold text-slate-800 text-sm">Smart Sync: Update & Tambah Produk Baru</div>
+            <div class="text-slate-600 mt-0.5">Mencocokkan berdasarkan <strong>SKU</strong>: memperbarui harga/spesifikasi/gambar pada SKU yang ada, menambahkan SKU baru, dan tetap menjaga atribut custom yang sudah Anda buat.</div>
           </div>
         </label>
 
@@ -294,7 +295,7 @@
           <input type="radio" name="syncMode" value="replace" class="mt-0.5 text-indigo-600" />
           <div>
             <div class="font-bold text-slate-800 text-sm">Timpa Semua Database (Replace All)</div>
-            <div class="text-slate-600 mt-0.5">Menghapus database lama di browser dan menggantinya sepenuhnya dengan isi file Excel yang diunggah.</div>
+            <div class="text-slate-600 mt-0.5">Mengganti seluruh database lama dengan isi file Excel yang baru diunggah.</div>
           </div>
         </label>
 
@@ -311,8 +312,8 @@
     <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <h3 class="font-bold text-base">Daftar Zona Harga Wilayah Kabupaten / Kota</h3>
-          <p class="text-[11px] text-slate-400">Klik tombol "Pilih Zona" pada baris wilayah untuk menerapkan harga zona tersebut</p>
+          <h3 class="font-bold text-base">Daftar Zona Harga Wilayah Kabupaten / Kota (Zona 1 – 13)</h3>
+          <p class="text-[11px] text-slate-400">Klik "Terapkan Zona" untuk mengaktifkan harga wilayah tujuan di seluruh katalog & RAB</p>
         </div>
         <button onclick="closeZoneLookupModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
       </div>
@@ -346,7 +347,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: Product Detail Modal (13 Zone Pricing + Custom Attributes + Dimensions) -->
+  <!-- MODAL 3: Product Detail Modal -->
   <div id="detailModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-40 flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeDetailModal()">
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
@@ -365,17 +366,8 @@
           <div class="flex-1 flex flex-col justify-between">
             <div>
               <h2 id="modalNama" class="text-lg font-bold text-slate-900 leading-snug">Nama Barang</h2>
-              <div class="flex flex-wrap gap-2 mt-2 text-xs">
-                <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md font-medium">Merek: <strong id="modalMerek">-</strong></span>
-                <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md font-medium">Satuan: <strong id="modalUom">-</strong></span>
-                <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-md font-medium">TKDN: <strong id="modalTkdn">-</strong></span>
-                <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md font-medium">Zona Jual: <strong id="modalZonaJual">-</strong></span>
-                <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md font-medium">Jenjang: <strong id="modalJenjang">-</strong></span>
-                <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md font-medium">Suplier: <strong id="modalSuplier">-</strong></span>
-                <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md font-medium">Principal: <strong id="modalPrincipal">-</strong></span>
-              </div>
+              <div id="modalMetaBadges" class="flex flex-wrap gap-2 mt-2 text-xs"></div>
 
-              <!-- Custom Attributes Display -->
               <div id="modalCustomAttrsWrap" class="hidden mt-3">
                 <div class="text-[11px] font-semibold uppercase text-indigo-600 mb-1">Atribut Tambahan</div>
                 <div id="modalCustomAttrs" class="flex flex-wrap gap-1.5 text-xs"></div>
@@ -395,7 +387,7 @@
         </div>
 
         <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Tabel Harga Include PPN (Zona 1 – Zona 13)</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Tabel Harga Include PPN & Ongkir (Zona 1 – Zona 13)</h3>
           <div id="modalZoneGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2"></div>
         </div>
 
@@ -413,7 +405,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: Product Editor (Add / Edit Product + Add/Delete Custom Attributes) -->
+  <!-- MODAL 4: Product Editor (Edit Product, Toggle/Delete Standard Attributes, Add/Delete Custom Attributes) -->
   <div id="editorModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeEditorModal()">
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
@@ -424,7 +416,6 @@
       <form id="productEditorForm" class="p-6 overflow-y-auto custom-scroll flex flex-col gap-5 text-xs">
         <input type="hidden" id="editOriginalSku" />
 
-        <!-- Image & Core Info -->
         <div class="flex flex-col md:flex-row gap-5">
           <div class="w-full md:w-44 flex flex-col items-center gap-2 shrink-0">
             <div class="w-40 h-40 bg-slate-50 border border-slate-300 rounded-xl flex items-center justify-center p-2 overflow-hidden">
@@ -463,8 +454,8 @@
               <input type="text" id="editUom" placeholder="Unit / Set / Rim / Box" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
             </div>
             <div>
-              <label class="font-semibold text-slate-700 block mb-1">TKDN (Sertifikat / %)</label>
-              <input type="text" id="editTkdn" placeholder="Contoh: 7492/SJ-IND.8/..." class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+              <label class="font-semibold text-slate-700 block mb-1">TKDN</label>
+              <input type="text" id="editTkdn" placeholder="Nomor Sertifikat / % TKDN" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
             </div>
             <div>
               <label class="font-semibold text-slate-700 block mb-1">Merek</label>
@@ -488,7 +479,6 @@
           </div>
         </div>
 
-        <!-- Spesifikasi -->
         <div>
           <label class="font-semibold text-slate-700 block mb-1">Spesifikasi Produk</label>
           <textarea id="editSpek" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg"></textarea>
@@ -496,25 +486,32 @@
 
         <!-- 13 Zone Prices -->
         <div>
-          <div class="font-bold text-slate-700 uppercase tracking-wider mb-2">Harga Include PPN per Zona (Zona 1 – Zona 13)</div>
+          <div class="font-bold text-slate-700 uppercase tracking-wider mb-2">Harga Include PPN & Ongkir per Zona (Zona 1 – Zona 13)</div>
           <div id="editZoneInputs" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2"></div>
         </div>
 
-        <!-- Custom Attributes Section (Add / Delete Attributes) -->
-        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-          <div class="flex items-center justify-between mb-2">
+        <!-- Manage Built-in & Custom Attributes (Add / Delete Attributes) -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="font-bold text-slate-800">Atribut Produk Tambahan (Tambah / Hapus Atribut)</div>
-              <div class="text-[11px] text-slate-500">Tambahkan informasi spesifik lain seperti Garansi, Warna, No. AKD, Negara Asal, dll.</div>
+              <div class="font-bold text-slate-800">Kelola Atribut Produk (Tambah / Hapus Atribut)</div>
+              <div class="text-[11px] text-slate-500">Hapus/sembunyikan atribut bawaan atau tambahkan atribut kustom baru pada produk ini.</div>
             </div>
             <button type="button" onclick="addCustomAttrRow('', '')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg">
-              + Tambah Atribut
+              + Tambah Atribut Baru
             </button>
           </div>
-          <div id="customAttrsContainer" class="flex flex-col gap-2 mt-2"></div>
+
+          <!-- Toggle visibility / delete built-in meta fields -->
+          <div>
+            <div class="text-[11px] font-semibold text-slate-600 mb-1.5">Atribut Bawaan Aktif (hapus centang untuk menghapus atribut dari tampilan produk):</div>
+            <div id="builtinAttrToggles" class="flex flex-wrap gap-3 text-xs"></div>
+          </div>
+
+          <!-- Dynamic Custom Attributes -->
+          <div id="customAttrsContainer" class="flex flex-col gap-2"></div>
         </div>
 
-        <!-- Footer Buttons -->
         <div class="flex items-center justify-between pt-3 border-t border-slate-200">
           <button type="button" id="btnDeleteProduct" onclick="deleteCurrentProduct()" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-semibold rounded-lg">
             Hapus Produk Ini
@@ -528,16 +525,16 @@
     </div>
   </div>
 
-  <!-- MODAL 5: Simulasi RAB Full Table Modal (Matches image_9d985d.png columns) -->
+  <!-- MODAL 5: Simulasi RAB Full Table Modal (Matches image_9d985d.png) -->
   <div id="rabModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-2 sm:p-5" onclick="if(event.target===this) closeRabModal()">
-    <div class="bg-white rounded-2xl max-w-[1550px] w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
-      <!-- Header -->
+    <div class="bg-white rounded-2xl max-w-[1580px] w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
           <h3 class="font-bold text-base">Simulasi RAB & Daftar Penawaran Produk</h3>
-          <p class="text-[11px] text-amber-300" id="rabHeaderSubtitle">Menggunakan Harga Zona 1 (Include Ongkir & PPN)</p>
+          <p class="text-[11px] text-amber-300" id="rabHeaderSubtitle">Menggunakan Harga Zona 1 ("Harga Inc Ongkir")</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <!-- Kab/Kota Selector inside RAB -->
           <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
             <span class="text-slate-400 mr-1.5">Zona RAB:</span>
             <select id="rabZoneSelect" class="bg-transparent text-amber-400 font-bold focus:outline-none cursor-pointer">
@@ -571,7 +568,13 @@
         <button onclick="quickAddFromRabInput()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg">+ Tambah Item</button>
       </div>
 
-      <!-- RAB Table matching image_9d985d.png -->
+      <!-- Print Header (only visible when printing) -->
+      <div class="hidden print:block px-4 pt-3 pb-1">
+        <h2 class="text-base font-bold text-slate-900">RENCANA ANGGARAN BIAYA (SIMULASI RAB)</h2>
+        <p class="text-xs text-slate-700" id="rabPrintSubtitle">Zona 1</p>
+      </div>
+
+      <!-- RAB Table matching image_9d985d.png exact column headers -->
       <div class="flex-1 overflow-auto custom-scroll p-4">
         <table class="w-full border-collapse border border-slate-400 text-xs">
           <thead>
@@ -586,17 +589,17 @@
               <th class="border border-slate-400 p-2 min-w-[120px]">TKDN</th>
               <th class="border border-slate-400 p-2 w-20">Satuan (UoM)</th>
               <th class="border border-slate-400 p-2 w-20">Qty</th>
-              <th class="border border-slate-400 p-2 min-w-[135px] bg-amber-100">"Harga Inc Ongkir"</th>
-              <th class="border border-slate-400 p-2 min-w-[140px] bg-emerald-100">Jumlah Harga</th>
+              <th class="border border-slate-400 p-2 min-w-[140px] bg-amber-100">"Harga Inc Ongkir"</th>
+              <th class="border border-slate-400 p-2 min-w-[145px] bg-emerald-100">Jumlah Harga</th>
               <th class="border border-slate-400 p-2 w-12 no-print">Hapus</th>
             </tr>
           </thead>
           <tbody id="rabTableBody"></tbody>
           <tfoot>
             <tr class="bg-slate-100 font-bold text-slate-900">
-              <td colspan="9" class="border border-slate-400 p-2.5 text-right uppercase">Total Keseluruhan RAB (Include PPN & Ongkir):</td>
+              <td colspan="9" class="border border-slate-400 p-2.5 text-right uppercase">Total Jumlah Harga (Include PPN & Ongkir):</td>
               <td class="border border-slate-400 p-2.5 text-center" id="rabTotalQty">0</td>
-              <td class="border border-slate-400 p-2.5 text-right text-slate-500 text-[11px]" id="rabZoneFooterNote">Zona 1</td>
+              <td class="border border-slate-400 p-2.5 text-right text-slate-600 text-[11px]" id="rabZoneFooterNote">Zona 1</td>
               <td class="border border-slate-400 p-2.5 text-right text-sm text-emerald-800 bg-emerald-50" id="rabGrandTotal">Rp 0</td>
               <td class="border border-slate-400 p-2.5 no-print"></td>
             </tr>
@@ -606,15 +609,14 @@
 
       <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs no-print">
         <button onclick="clearCart()" class="px-3.5 py-1.5 text-rose-600 border border-rose-200 bg-white hover:bg-rose-50 rounded-lg font-semibold">Kosongkan Semua Item RAB</button>
-        <div class="text-slate-500">Tip: Angka pada kolom <strong>Qty</strong> dan <strong>"Harga Inc Ongkir"</strong> dapat diubah langsung di tabel.</div>
+        <div class="text-slate-500">Kolom <strong>Qty</strong> dan <strong>"Harga Inc Ongkir"</strong> dapat diubah langsung atau otomatis mengikuti zona wilayah.</div>
       </div>
     </div>
   </div>
 
   <script>
-    // Global State
     let allProducts = [];
-    let zoneRegions = []; // { provId, prov, kabId, kab, zoneNum, zoneLabel }
+    let zoneRegions = []; // { provId, prov, kabId, kab, zoneNum }
     let filteredProducts = [];
     let activeZone = 1;
     let selectedRegion = null;
@@ -624,10 +626,19 @@
     let cart = []; // { sku, qty, customPrice: number|null }
     let editorTempImg = '';
 
+    const BUILTIN_ATTRS = [
+      { key: 'merek', label: 'Merek' },
+      { key: 'uom', label: 'Satuan' },
+      { key: 'tkdn', label: 'TKDN' },
+      { key: 'zonaJual', label: 'Zona Jual' },
+      { key: 'jenjang', label: 'Jenjang' },
+      { key: 'suplier', label: 'Suplier' },
+      { key: 'principal', label: 'Principal' }
+    ];
+
     const PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#f8fafc"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="11">Tanpa Foto</text></svg>`);
 
-    // IndexedDB Storage
-    const DB_NAME = 'MasterDagangNonBukuDB_v3';
+    const DB_NAME = 'MasterDagangNonBukuDB_v4';
     const STORE_NAME = 'catalog_store';
 
     function openDB() {
@@ -677,7 +688,6 @@
       return 'Rp ' + Number(num).toLocaleString('id-ID');
     }
 
-    // Namespace-safe XML helpers
     function getElementsByLocalName(root, localName) {
       return Array.from(root.getElementsByTagName('*')).filter(el => el.localName === localName);
     }
@@ -725,7 +735,7 @@
 
       try {
         const arrayBuffer = await file.arrayBuffer();
-        subtitle.textContent = 'Membaca arsip XML & mencari gambar Kolom K...';
+        subtitle.textContent = 'Membaca arsip XML & mengekstrak gambar Kolom K...';
         bar.style.width = '25%';
 
         const zip = await JSZip.loadAsync(arrayBuffer);
@@ -749,7 +759,6 @@
           }
         }
 
-        // Place in Cell (richData)
         const richRelsFile = zip.file('xl/richData/_rels/richValueRel.xml.rels');
         const richRelFile = zip.file('xl/richData/richValueRel.xml');
         const richValFile = zip.file('xl/richData/rdrichvalue.xml');
@@ -827,12 +836,12 @@
           if (mediaCache[mPath]) rowToImageDataUrl[rNum] = mediaCache[mPath];
         }
 
-        subtitle.textContent = 'Membaca katalog, TKDN, 13 zona harga, dan wilayah kab/kota...';
+        subtitle.textContent = 'Membaca produk, TKDN, 13 zona harga, dan wilayah kab/kota...';
         bar.style.width = '82%';
 
         const workbook = XLSX.read(arrayBuffer, { type: 'array' });
 
-        // 1. Parse Sheet Master Dagang Non Buku
+        // 1. Sheet Master Dagang Non Buku
         const masterSheetName = workbook.SheetNames.includes('Master Dagang Non Buku')
           ? 'Master Dagang Non Buku'
           : workbook.SheetNames[0];
@@ -879,9 +888,7 @@
           zoneCols.push(headersMap[`Harga Include PPN Zona ${z}`] ?? (12 + z));
         }
 
-        // Dynamic dimension columns based on TKDN offset
         const dimStart = idxTkdn >= 0 ? idxTkdn + 1 : 27;
-
         const progNames = ['Revit PAUD', 'Revit SD', 'Revit SMP', 'Revit SMA', 'SR SD', 'SR SMP/A'];
         const progCols = progNames.map(p => ({ name: p, idx: headersMap[p] ?? -1 }));
 
@@ -936,11 +943,11 @@
             suplier: cleanVal(idxSuplier),
             principal: cleanVal(idxPrincipal),
             programs,
+            hiddenAttrs: [],
             customAttrs: []
           });
         }
 
-        // Apply Merge or Replace
         if (mode === 'merge' && allProducts.length > 0) {
           const existingMap = new Map(allProducts.map(p => [p.sku.toLowerCase(), p]));
           let updatedCount = 0;
@@ -969,6 +976,7 @@
                 suplier: inc.suplier || old.suplier,
                 principal: inc.principal || old.principal,
                 programs: inc.programs.length ? inc.programs : old.programs,
+                hiddenAttrs: old.hiddenAttrs || [],
                 customAttrs: old.customAttrs || []
               });
               updatedCount++;
@@ -984,7 +992,7 @@
           allProducts = incomingItems;
         }
 
-        // 2. Parse Sheet 'zona kab kota' if present
+        // 2. Parse Sheet 'zona kab kota' (filter strictly rows with valid 'Zona X')
         const zonaSheetName = workbook.SheetNames.find(s => s.toLowerCase().includes('zona'));
         if (zonaSheetName) {
           const zWs = workbook.Sheets[zonaSheetName];
@@ -1010,16 +1018,16 @@
               const row = zRows[r];
               const kab = String(row[cKab] ?? '').trim();
               const zRaw = String(row[cZona] ?? '').trim();
-              if (!kab || !zRaw) continue;
-              const zMatch = zRaw.match(/\d+/);
-              const zoneNum = zMatch ? parseInt(zMatch[0], 10) : 1;
+              const zMatch = zRaw.match(/^zona\s*(\d+)$/i);
+              if (!kab || !zMatch) continue;
+              const zoneNum = parseInt(zMatch[1], 10);
+              if (zoneNum < 1 || zoneNum > 13) continue;
               parsedRegions.push({
                 provId: cProvId >= 0 ? String(row[cProvId] ?? '').trim() : '',
                 prov: cProv >= 0 ? String(row[cProv] ?? '').trim() : '',
                 kabId: cKabId >= 0 ? String(row[cKabId] ?? '').trim() : '',
                 kab,
-                zoneNum,
-                zoneLabel: `Zona ${zoneNum}`
+                zoneNum
               });
             }
             if (parsedRegions.length > 0) zoneRegions = parsedRegions;
@@ -1046,31 +1054,51 @@
       const withImgCount = allProducts.filter(x => x.img).length;
       document.getElementById('dbStatus').textContent =
         `Database: ${allProducts.length.toLocaleString('id-ID')} SKU (${withImgCount.toLocaleString('id-ID')} Foto) • ${zoneRegions.length} Kab/Kota`;
+      document.getElementById('statWilayah').textContent = zoneRegions.length.toLocaleString('id-ID');
 
-      populateKabKotaDatalist();
       populateFilterOptions();
       populateRabQuickDatalist();
       applyFilters();
       updateCartBadge();
     }
 
-    // Kab/Kota Lookup & Region Selection
-    function populateKabKotaDatalist() {
-      const dl = document.getElementById('kabKotaDatalist');
-      dl.innerHTML = zoneRegions.map(r =>
-        `<option value="${r.kab} (${r.prov}) — Zona ${r.zoneNum}"></option>`
-      ).join('');
-      document.getElementById('statWilayah').textContent = zoneRegions.length.toLocaleString('id-ID');
+    // Custom Searchable Kab/Kota Dropdown Logic
+    function renderKabKotaSuggestions(query) {
+      const dd = document.getElementById('kabKotaDropdown');
+      if (!zoneRegions.length) {
+        dd.innerHTML = `<div class="p-3 text-xs text-slate-400">Data wilayah belum tersedia. Unggah Excel terlebih dahulu.</div>`;
+        dd.classList.remove('hidden');
+        return;
+      }
+
+      const q = query.trim().toLowerCase();
+      const matches = q
+        ? zoneRegions.filter(r => `${r.kab} ${r.prov} zona ${r.zoneNum}`.toLowerCase().includes(q))
+        : zoneRegions.slice(0, 40);
+
+      if (!matches.length) {
+        dd.innerHTML = `<div class="p-3 text-xs text-slate-400">Kabupaten/Kota "${query}" tidak ditemukan.</div>`;
+      } else {
+        dd.innerHTML = matches.slice(0, 60).map(r => `
+          <div onclick='selectRegion(${JSON.stringify(r).replace(/'/g, "&apos;")})' class="px-3.5 py-2.5 hover:bg-indigo-50 cursor-pointer flex items-center justify-between gap-2 transition">
+            <div>
+              <div class="text-xs font-bold text-slate-800">${r.kab}</div>
+              <div class="text-[11px] text-slate-500">${r.prov}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 shrink-0">Zona ${r.zoneNum}</span>
+          </div>
+        `).join('');
+      }
+      dd.classList.remove('hidden');
     }
 
     function selectRegion(regionObj) {
       selectedRegion = regionObj;
       activeZone = regionObj.zoneNum;
       document.getElementById('activeZoneSelect').value = String(activeZone);
-
-      const badge = document.getElementById('kabKotaBadge');
-      badge.textContent = `Zona ${activeZone}`;
-      badge.classList.remove('hidden');
+      document.getElementById('kabKotaInput').value = `${regionObj.kab} — Zona ${regionObj.zoneNum}`;
+      document.getElementById('clearKabBtn').classList.remove('hidden');
+      document.getElementById('kabKotaDropdown').classList.add('hidden');
 
       const banner = document.getElementById('activeRegionBanner');
       banner.classList.remove('hidden');
@@ -1084,7 +1112,8 @@
     function clearSelectedRegion() {
       selectedRegion = null;
       document.getElementById('kabKotaInput').value = '';
-      document.getElementById('kabKotaBadge').classList.add('hidden');
+      document.getElementById('clearKabBtn').classList.add('hidden');
+      document.getElementById('kabKotaDropdown').classList.add('hidden');
       document.getElementById('activeRegionBanner').classList.add('hidden');
     }
 
@@ -1120,7 +1149,7 @@
       });
 
       const tbody = document.getElementById('wilayahTableBody');
-      tbody.innerHTML = list.slice(0, 200).map((r, idx) => `
+      tbody.innerHTML = list.slice(0, 250).map(r => `
         <tr class="hover:bg-indigo-50/50">
           <td class="p-2.5 text-slate-600">${r.prov}</td>
           <td class="p-2.5 font-semibold text-slate-800">${r.kab}</td>
@@ -1128,16 +1157,10 @@
             <span class="px-2.5 py-0.5 rounded-full font-bold text-[11px] bg-amber-100 text-amber-800 border border-amber-300">Zona ${r.zoneNum}</span>
           </td>
           <td class="p-2.5 text-right">
-            <button onclick='chooseWilayahFromModal(${JSON.stringify(r).replace(/'/g, "&apos;")})' class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-semibold">Pilih Zona</button>
+            <button onclick='selectRegion(${JSON.stringify(r).replace(/'/g, "&apos;")}); closeZoneLookupModal();' class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-semibold">Terapkan Zona</button>
           </td>
         </tr>
       `).join('');
-    }
-
-    function chooseWilayahFromModal(regionObj) {
-      document.getElementById('kabKotaInput').value = `${regionObj.kab} (${regionObj.prov}) — Zona ${regionObj.zoneNum}`;
-      selectRegion(regionObj);
-      closeZoneLookupModal();
     }
 
     // Filters & Rendering
@@ -1228,13 +1251,16 @@
         const price = p.prices[zIdx] || 0;
         const imgSrc = p.img || PLACEHOLDER_IMG;
         const safeSku = p.sku.replace(/'/g, "\\'");
+        const hidden = p.hiddenAttrs || [];
+        const showMerek = p.merek && !hidden.includes('merek');
+        const showTkdn = p.tkdn && !hidden.includes('tkdn');
         return `
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-300 transition flex flex-col overflow-hidden group">
             <div class="relative h-40 bg-white border-b border-slate-100 p-3 flex items-center justify-center cursor-pointer" onclick="openDetailModal('${safeSku}')">
               <img src="${imgSrc}" loading="lazy" alt="${p.nama}" class="max-h-full max-w-full object-contain group-hover:scale-105 transition duration-200" />
               <span class="absolute top-2 left-2 bg-slate-900/80 text-white text-[10px] font-mono px-2 py-0.5 rounded">${p.sku}</span>
-              ${p.tkdn ? `<span class="absolute bottom-2 left-2 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold px-1.5 py-0.5 rounded">TKDN</span>` : ''}
-              ${p.merek ? `<span class="absolute top-2 right-2 bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold px-2 py-0.5 rounded">${p.merek}</span>` : ''}
+              ${showTkdn ? `<span class="absolute bottom-2 left-2 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold px-1.5 py-0.5 rounded">TKDN</span>` : ''}
+              ${showMerek ? `<span class="absolute top-2 right-2 bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold px-2 py-0.5 rounded">${p.merek}</span>` : ''}
             </div>
             <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
               <div>
@@ -1268,6 +1294,7 @@
         const priceZ13 = p.prices[12] || 0;
         const imgSrc = p.img || PLACEHOLDER_IMG;
         const safeSku = p.sku.replace(/'/g, "\\'");
+        const hidden = p.hiddenAttrs || [];
         return `
           <tr class="hover:bg-indigo-50/40 transition">
             <td class="p-2.5 text-slate-500 font-medium">${p.no}</td>
@@ -1283,7 +1310,7 @@
               <div class="font-medium">${p.kat}</div>
               <div class="text-[10px] text-slate-400">${p.sub2 || p.sub}</div>
             </td>
-            <td class="p-2.5 text-[11px] text-slate-600 font-mono">${p.tkdn || '-'}</td>
+            <td class="p-2.5 text-[11px] text-slate-600 font-mono">${!hidden.includes('tkdn') ? (p.tkdn || '-') : '-'}</td>
             <td class="p-2.5 text-slate-600">${p.uom}</td>
             <td class="p-2.5 text-right font-bold text-emerald-700 bg-indigo-50/30">${formatRp(price)}</td>
             <td class="p-2.5 text-right text-slate-600">${formatRp(priceZ13)}</td>
@@ -1341,14 +1368,14 @@
       document.getElementById('modalKategori').textContent = [p.kat, p.sub, p.sub2].filter(Boolean).join(' › ');
       document.getElementById('modalNama').textContent = p.nama;
       document.getElementById('modalImg').src = p.img || PLACEHOLDER_IMG;
-      document.getElementById('modalMerek').textContent = p.merek || '-';
-      document.getElementById('modalUom').textContent = p.uom || '-';
-      document.getElementById('modalTkdn').textContent = p.tkdn || '-';
-      document.getElementById('modalZonaJual').textContent = p.zonaJual || '-';
-      document.getElementById('modalJenjang').textContent = p.jenjang || '-';
-      document.getElementById('modalSuplier').textContent = p.suplier || '-';
-      document.getElementById('modalPrincipal').textContent = p.principal || '-';
       document.getElementById('modalSpek').textContent = p.spek || '-';
+
+      const hidden = p.hiddenAttrs || [];
+      const metaContainer = document.getElementById('modalMetaBadges');
+      metaContainer.innerHTML = BUILTIN_ATTRS
+        .filter(attr => !hidden.includes(attr.key) && p[attr.key])
+        .map(attr => `<span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md font-medium">${attr.label}: <strong>${p[attr.key]}</strong></span>`)
+        .join('');
 
       const customWrap = document.getElementById('modalCustomAttrsWrap');
       const customBox = document.getElementById('modalCustomAttrs');
@@ -1384,7 +1411,7 @@
       };
 
       document.getElementById('modalCopyBtn').onclick = () => {
-        const text = `${p.nama}\nSKU: ${p.sku} | TKDN: ${p.tkdn || '-'} | Satuan: ${p.uom}\nHarga Zona ${activeZone} (Inc. PPN): ${formatRp(p.prices[activeZone - 1])}\nSpesifikasi: ${p.spek}`;
+        const text = `${p.nama}\nSKU: ${p.sku} | TKDN: ${p.tkdn || '-'} | Satuan: ${p.uom}\nHarga Zona ${activeZone} (Inc. Ongkir & PPN): ${formatRp(p.prices[activeZone - 1])}\nSpesifikasi: ${p.spek}`;
         navigator.clipboard.writeText(text);
         alert('Informasi produk & harga zona disalin ke clipboard!');
       };
@@ -1401,7 +1428,7 @@
       document.getElementById('detailModal').classList.add('hidden');
     }
 
-    // Product Editor (Add / Edit / Add-Delete Attributes)
+    // Product Editor (Add / Edit Product + Add/Delete Attributes)
     function openProductEditor(sku) {
       const isEdit = Boolean(sku);
       const p = isEdit ? allProducts.find(x => x.sku === sku) : null;
@@ -1427,7 +1454,6 @@
       editorTempImg = isEdit ? (p.img || '') : '';
       document.getElementById('editImgPreview').src = editorTempImg || PLACEHOLDER_IMG;
 
-      // 13 Zone Inputs
       const zoneInputsEl = document.getElementById('editZoneInputs');
       const prices = isEdit ? p.prices : Array(13).fill(0);
       zoneInputsEl.innerHTML = Array.from({ length: 13 }, (_, i) => `
@@ -1437,12 +1463,21 @@
         </div>
       `).join('');
 
+      // Built-in attribute toggles
+      const hidden = (isEdit && p.hiddenAttrs) ? p.hiddenAttrs : [];
+      document.getElementById('builtinAttrToggles').innerHTML = BUILTIN_ATTRS.map(attr => `
+        <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded border border-slate-300 cursor-pointer">
+          <input type="checkbox" class="builtin-attr-chk rounded text-indigo-600" value="${attr.key}" ${!hidden.includes(attr.key) ? 'checked' : ''} />
+          <span>${attr.label}</span>
+        </label>
+      `).join('');
+
       // Custom Attributes
       const attrContainer = document.getElementById('customAttrsContainer');
       attrContainer.innerHTML = '';
       const attrs = isEdit && p.customAttrs ? p.customAttrs : [];
       if (attrs.length === 0) {
-        attrContainer.innerHTML = `<div id="emptyAttrHint" class="text-[11px] text-slate-400 italic">Belum ada atribut tambahan. Klik "+ Tambah Atribut" untuk menambahkan.</div>`;
+        attrContainer.innerHTML = `<div id="emptyAttrHint" class="text-[11px] text-slate-400 italic">Belum ada atribut kustom tambahan. Klik "+ Tambah Atribut Baru" untuk menambahkan.</div>`;
       } else {
         attrs.forEach(a => addCustomAttrRow(a.key, a.val));
       }
@@ -1496,6 +1531,11 @@
         return isNaN(v) ? 0 : Math.round(v);
       });
 
+      const hiddenAttrs = [];
+      document.querySelectorAll('#builtinAttrToggles .builtin-attr-chk').forEach(chk => {
+        if (!chk.checked) hiddenAttrs.push(chk.value);
+      });
+
       const customAttrs = [];
       document.querySelectorAll('#customAttrsContainer .custom-attr-row').forEach(row => {
         const k = row.querySelector('.attr-key').value.trim();
@@ -1503,29 +1543,30 @@
         if (k || v) customAttrs.push({ key: k, val: v });
       });
 
+      const payload = {
+        sku: newSku,
+        nama: newNama,
+        kat: document.getElementById('editKat').value.trim(),
+        sub: document.getElementById('editSub').value.trim(),
+        sub2: document.getElementById('editSub2').value.trim(),
+        uom: document.getElementById('editUom').value.trim(),
+        tkdn: hiddenAttrs.includes('tkdn') ? '' : document.getElementById('editTkdn').value.trim(),
+        merek: hiddenAttrs.includes('merek') ? '' : document.getElementById('editMerek').value.trim(),
+        suplier: hiddenAttrs.includes('suplier') ? '' : document.getElementById('editSuplier').value.trim(),
+        principal: hiddenAttrs.includes('principal') ? '' : document.getElementById('editPrincipal').value.trim(),
+        jenjang: hiddenAttrs.includes('jenjang') ? '' : document.getElementById('editJenjang').value.trim(),
+        zonaJual: hiddenAttrs.includes('zonaJual') ? '' : document.getElementById('editZonaJual').value.trim(),
+        spek: document.getElementById('editSpek').value.trim(),
+        img: editorTempImg,
+        prices,
+        hiddenAttrs,
+        customAttrs
+      };
+
       if (origSku) {
         const idx = allProducts.findIndex(x => x.sku === origSku);
         if (idx >= 0) {
-          allProducts[idx] = {
-            ...allProducts[idx],
-            sku: newSku,
-            nama: newNama,
-            kat: document.getElementById('editKat').value.trim(),
-            sub: document.getElementById('editSub').value.trim(),
-            sub2: document.getElementById('editSub2').value.trim(),
-            uom: document.getElementById('editUom').value.trim(),
-            tkdn: document.getElementById('editTkdn').value.trim(),
-            merek: document.getElementById('editMerek').value.trim(),
-            suplier: document.getElementById('editSuplier').value.trim(),
-            principal: document.getElementById('editPrincipal').value.trim(),
-            jenjang: document.getElementById('editJenjang').value.trim(),
-            zonaJual: document.getElementById('editZonaJual').value.trim(),
-            spek: document.getElementById('editSpek').value.trim(),
-            img: editorTempImg,
-            prices,
-            customAttrs
-          };
-          // Update cart SKU reference if renamed
+          allProducts[idx] = { ...allProducts[idx], ...payload };
           cart.forEach(c => { if (c.sku === origSku) c.sku = newSku; });
         }
       } else {
@@ -1534,25 +1575,10 @@
         }
         allProducts.unshift({
           no: allProducts.length + 1,
-          sku: newSku,
-          nama: newNama,
-          kat: document.getElementById('editKat').value.trim(),
-          sub: document.getElementById('editSub').value.trim(),
-          sub2: document.getElementById('editSub2').value.trim(),
-          uom: document.getElementById('editUom').value.trim(),
-          tkdn: document.getElementById('editTkdn').value.trim(),
-          merek: document.getElementById('editMerek').value.trim(),
-          suplier: document.getElementById('editSuplier').value.trim(),
-          principal: document.getElementById('editPrincipal').value.trim(),
-          jenjang: document.getElementById('editJenjang').value.trim(),
-          zonaJual: document.getElementById('editZonaJual').value.trim(),
-          spek: document.getElementById('editSpek').value.trim(),
-          img: editorTempImg,
-          prices,
+          ...payload,
           dimProd: ['-', '-', '-', '-'],
           dimPack: ['-', '-', '-', '-', '-'],
-          programs: [],
-          customAttrs
+          programs: []
         });
       }
 
@@ -1597,7 +1623,7 @@
       XLSX.writeFile(wb, 'Master_Dagang_Non_Buku_Updated.xlsx');
     }
 
-    // Simulasi RAB Logic (Matching image_9d985d.png)
+    // Simulasi RAB Logic (Matches image_9d985d.png)
     function addToCart(sku) {
       const existing = cart.find(c => c.sku === sku);
       if (existing) existing.qty += 1;
@@ -1643,6 +1669,7 @@
     function updateRabRowQty(idx, val) {
       const q = Math.max(1, parseInt(val, 10) || 1);
       cart[idx].qty = q;
+      updateCartBadge();
       saveStateToDB();
       renderRabTable();
     }
@@ -1679,8 +1706,9 @@
     function renderRabTable() {
       const zIdx = activeZone - 1;
       const regionInfo = selectedRegion ? ` • Wilayah: ${selectedRegion.kab} (${selectedRegion.prov})` : '';
-      document.getElementById('rabHeaderSubtitle').textContent =
-        `Menggunakan Harga Zona ${activeZone} ("Harga Inc Ongkir" & PPN)${regionInfo}`;
+      const subText = `Menggunakan Harga Zona ${activeZone} ("Harga Inc Ongkir" & PPN)${regionInfo}`;
+      document.getElementById('rabHeaderSubtitle').textContent = subText;
+      document.getElementById('rabPrintSubtitle').textContent = subText;
       document.getElementById('rabZoneFooterNote').textContent = `Zona ${activeZone}`;
 
       const tbody = document.getElementById('rabTableBody');
@@ -1786,7 +1814,6 @@
       XLSX.writeFile(wb, `Simulasi_RAB_Zona_${activeZone}${regionSuffix}.xlsx`);
     }
 
-    // Sync Modal Controls
     function openSyncModal() { document.getElementById('syncModal').classList.remove('hidden'); }
     function closeSyncModal() { document.getElementById('syncModal').classList.add('hidden'); }
 
@@ -1810,17 +1837,13 @@
       if (e.dataTransfer.files[0]) processExcelFile(e.dataTransfer.files[0], 'replace');
     });
 
-    document.getElementById('kabKotaInput').addEventListener('input', (e) => {
-      const val = e.target.value.trim();
-      if (!val) {
-        clearSelectedRegion();
-        return;
+    const kabInput = document.getElementById('kabKotaInput');
+    kabInput.addEventListener('focus', () => renderKabKotaSuggestions(kabInput.value));
+    kabInput.addEventListener('input', () => renderKabKotaSuggestions(kabInput.value));
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('kabKotaWrapper').contains(e.target)) {
+        document.getElementById('kabKotaDropdown').classList.add('hidden');
       }
-      const matched = zoneRegions.find(r =>
-        `${r.kab} (${r.prov}) — Zona ${r.zoneNum}`.toLowerCase() === val.toLowerCase() ||
-        r.kab.toLowerCase() === val.toLowerCase()
-      );
-      if (matched) selectRegion(matched);
     });
 
     document.getElementById('activeZoneSelect').addEventListener('change', (e) => {
@@ -1855,7 +1878,6 @@
       renderProducts();
     });
 
-    // Startup: Load persisted database from IndexedDB
     window.addEventListener('DOMContentLoaded', async () => {
       try {
         const saved = await loadStateFromDB();
