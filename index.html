@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NSM PRODUK</title>
+  <title>Master Dagang Non Buku — Katalog, Zonasi Kab/Kota & Simulasi RAB</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -37,8 +37,11 @@
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-lg shadow">M</div>
         <div>
-          <h1 class="text-base font-bold leading-tight tracking-tight">NSM PRODUK - UNITY</h1>
-          <p class="text-[11px] text-slate-400" id="dbStatus">Belum ada database dimuat • Unggah file Excel untuk memulai</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold leading-tight tracking-tight">Master Dagang Non Buku</h1>
+            <span id="syncSourceBadge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Cloud Sync</span>
+          </div>
+          <p class="text-[11px] text-slate-400" id="dbStatus">Memeriksa database server...</p>
         </div>
       </div>
 
@@ -87,11 +90,11 @@
 
         <button type="button" onclick="openSyncModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition shadow">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          <span>Sync / Import Excel</span>
+          <span>Sync / Import</span>
         </button>
 
-        <button type="button" onclick="resetDatabaseCache()" class="bg-slate-800 hover:bg-rose-700 border border-slate-700 text-slate-300 hover:text-white text-xs px-2.5 py-2 rounded-lg transition" title="Hapus cache database di browser">
-          Reset DB
+        <button type="button" onclick="forceReloadFromGitHub()" class="bg-slate-800 hover:bg-emerald-700 border border-slate-700 text-slate-300 hover:text-white text-xs px-2.5 py-2 rounded-lg transition" title="Tarik ulang data.json terbaru dari server GitHub">
+          Refresh Server
         </button>
       </div>
     </div>
@@ -123,14 +126,20 @@
       <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
       </div>
-      <h2 class="text-xl font-bold text-slate-800">Muat Database <span class="text-indigo-600">base non buku.xlsx</span></h2>
+      <h2 class="text-xl font-bold text-slate-800">Muat Database <span class="text-indigo-600">base non buku.xlsx</span> atau <span class="text-emerald-600">data.json</span></h2>
       <p class="text-sm text-slate-500 max-w-xl mx-auto mt-2">
-        Seret & lepas file Excel Master Dagang Anda ke area ini, atau klik tombol di bawah. Aplikasi otomatis membaca sheet <strong>Master Dagang Non Buku</strong> (termasuk TKDN & foto Kolom K) dan sheet <strong>zona kab kota</strong>.
+        File <code>data.json</code> belum ditemukan di repositori GitHub. Unggah file Excel Master Dagang Anda untuk pertama kali, lalu klik <strong>Export data.json</strong> dan upload file tersebut ke GitHub agar semua perangkat otomatis ter-sync.
       </p>
-      <label class="mt-5 inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-6 py-3 rounded-xl cursor-pointer shadow-md transition">
-        <span>Pilih File Excel (.xlsx)</span>
-        <input type="file" id="excelInputMain" accept=".xlsx,.xls" class="hidden" />
-      </label>
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <label class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-6 py-3 rounded-xl cursor-pointer shadow-md transition">
+          <span>Pilih File Excel (.xlsx)</span>
+          <input type="file" id="excelInputMain" accept=".xlsx,.xls" class="hidden" />
+        </label>
+        <label class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-6 py-3 rounded-xl cursor-pointer shadow-md transition">
+          <span>Muat File data.json</span>
+          <input type="file" id="jsonInputMain" accept=".json" class="hidden" />
+        </label>
+      </div>
     </div>
 
     <!-- Dashboard Content -->
@@ -210,7 +219,11 @@
               + Semua ke RAB
             </button>
 
-            <button type="button" onclick="exportMasterExcel()" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg font-medium transition">Export Master</button>
+            <button type="button" onclick="exportDataJson()" class="text-xs bg-amber-600 hover:bg-amber-500 text-white px-3 py-2 rounded-lg font-bold transition shadow-sm" title="Unduh data.json untuk di-upload ke GitHub agar semua device ter-sync">
+              Export data.json
+            </button>
+
+            <button type="button" onclick="exportMasterExcel()" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg font-medium transition">Export Excel</button>
             <button type="button" onclick="resetFilters()" class="text-xs text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-lg font-medium border border-rose-200 transition">Reset</button>
           </div>
         </div>
@@ -315,23 +328,26 @@
     </div>
   </div>
 
-  <!-- MODAL 1: Sync / Import Excel Mode Selector -->
+  <!-- MODAL 1: Sync / Import Excel & GitHub Publish Guide -->
   <div id="syncModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeSyncModal()">
-    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <h3 class="font-bold text-base">Sync / Upload File Excel Master Dagang</h3>
+        <h3 class="font-bold text-base">Sync Excel & Publikasi ke GitHub (Multi-Device)</h3>
         <button type="button" onclick="closeSyncModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
       </div>
       <div class="p-6 flex flex-col gap-4 text-xs">
-        <p class="text-slate-600 leading-relaxed">
-          Unggah file Excel terbaru (<strong>.xlsx</strong>) untuk menambah atau memperbarui produk, harga 13 zona, foto Kolom K, serta data wilayah <strong>zona kab kota</strong>.
-        </p>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-amber-900 leading-relaxed">
+          <strong>Cara agar semua HP/Laptop tim otomatis ter-update:</strong><br/>
+          1. Import/Sync file Excel atau edit produk di halaman ini.<br/>
+          2. Klik tombol <strong>Export data.json</strong> di bawah untuk mengunduh database terbaru.<br/>
+          3. Upload/timpa file <code>data.json</code> ke repositori GitHub <strong>nsm-produk</strong> (sejajar dengan <code>index.html</code>).
+        </div>
 
         <label class="flex items-start gap-3 p-3.5 rounded-xl border-2 border-indigo-200 bg-indigo-50/50 cursor-pointer">
           <input type="radio" name="syncMode" value="merge" checked class="mt-0.5 text-indigo-600" />
           <div>
             <div class="font-bold text-slate-800 text-sm">Smart Sync: Update & Tambah Produk Baru</div>
-            <div class="text-slate-600 mt-0.5">Mencocokkan berdasarkan <strong>SKU</strong>: memperbarui harga/spesifikasi/gambar pada SKU yang ada, menambahkan SKU baru, dan tetap menjaga atribut custom yang sudah Anda buat.</div>
+            <div class="text-slate-600 mt-0.5">Mencocokkan berdasarkan <strong>SKU</strong>: memperbarui harga/spesifikasi/gambar pada SKU yang ada, menambahkan SKU baru, dan tetap menjaga atribut custom Anda.</div>
           </div>
         </label>
 
@@ -343,10 +359,26 @@
           </div>
         </label>
 
-        <label class="mt-1 w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl text-center cursor-pointer shadow transition">
-          <span>Pilih File Excel (.xlsx) & Proses</span>
-          <input type="file" id="excelInputSync" accept=".xlsx,.xls" class="hidden" />
-        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <label class="py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl text-center cursor-pointer shadow transition">
+            <span>1. Upload Excel (.xlsx)</span>
+            <input type="file" id="excelInputSync" accept=".xlsx,.xls" class="hidden" />
+          </label>
+
+          <button type="button" onclick="exportDataJson(); closeSyncModal();" class="py-3 bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs rounded-xl text-center shadow transition">
+            2. Export data.json (untuk GitHub)
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+          <label class="text-indigo-600 hover:underline font-semibold cursor-pointer">
+            Import manual file data.json lokal
+            <input type="file" id="jsonInputSync" accept=".json" class="hidden" />
+          </label>
+          <button type="button" onclick="forceReloadFromGitHub(); closeSyncModal();" class="text-emerald-700 hover:underline font-semibold">
+            Tarik Ulang data.json dari Server
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -615,7 +647,6 @@
         <p class="text-xs text-slate-700" id="rabPrintSubtitle">Zona 1</p>
       </div>
 
-      <!-- Table without <tfoot> so Grand Total prints ONLY ONCE at the very end of the last page -->
       <div id="rabTableWrap" class="flex-1 overflow-auto custom-scroll p-4">
         <table id="rabPrintTable" class="w-full border-collapse border border-slate-400 text-xs">
           <thead>
@@ -658,6 +689,8 @@
     let cart = [];
     let editorTempImg = '';
     let toastTimer = null;
+    let dbUpdatedAt = '';
+    let dbSourceLabel = 'Lokal';
 
     const BUILTIN_ATTRS = [
       { key: 'merek', label: 'Merek' },
@@ -671,7 +704,7 @@
 
     const PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#f8fafc"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="11">Tanpa Foto</text></svg>`);
 
-    const DB_NAME = 'MasterDagangNonBukuDB_v5';
+    const DB_NAME = 'MasterDagangNonBukuDB_v6';
     const STORE_NAME = 'catalog_store';
 
     function showToast(msg) {
@@ -679,7 +712,7 @@
       document.getElementById('toastText').textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
     function openDB() {
@@ -703,6 +736,7 @@
           store.put(allProducts, 'products');
           store.put(zoneRegions, 'regions');
           store.put(cart, 'cart');
+          store.put(dbUpdatedAt, 'updatedAt');
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
@@ -719,19 +753,133 @@
         const r1 = store.get('products');
         const r2 = store.get('regions');
         const r3 = store.get('cart');
+        const r4 = store.get('updatedAt');
         tx.oncomplete = () => resolve({
           products: r1.result || null,
           regions: r2.result || [],
-          cart: r3.result || []
+          cart: r3.result || [],
+          updatedAt: r4.result || ''
         });
         tx.onerror = () => reject(tx.error);
       });
     }
 
-    async function resetDatabaseCache() {
-      if (!confirm('Hapus seluruh cache database di browser dan kembali ke layar awal?')) return;
-      indexedDB.deleteDatabase(DB_NAME);
-      location.reload();
+    // Export deduplicated compact data.json for GitHub Pages hosting
+    function exportDataJson() {
+      if (!allProducts.length) return alert('Database produk masih kosong.');
+
+      // Deduplicate images so repeated product images are stored only once
+      const imagePool = [];
+      const imgToIndex = new Map();
+
+      const compactProducts = allProducts.map(p => {
+        let imgIdx = -1;
+        if (p.img) {
+          if (imgToIndex.has(p.img)) {
+            imgIdx = imgToIndex.get(p.img);
+          } else {
+            imgIdx = imagePool.length;
+            imagePool.push(p.img);
+            imgToIndex.set(p.img, imgIdx);
+          }
+        }
+        const clone = { ...p, imgIdx };
+        delete clone.img;
+        return clone;
+      });
+
+      const nowIso = new Date().toISOString();
+      dbUpdatedAt = nowIso;
+      saveStateToDB();
+
+      const payload = {
+        version: 1,
+        updatedAt: nowIso,
+        totalProducts: compactProducts.length,
+        images: imagePool,
+        products: compactProducts,
+        regions: zoneRegions
+      };
+
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('File data.json berhasil diunduh! Upload ke GitHub agar semua device ter-sync.');
+    }
+
+    function applyJsonPayload(payload, sourceName = 'data.json') {
+      if (!payload || !Array.isArray(payload.products)) {
+        throw new Error('Format data.json tidak valid.');
+      }
+      const imagePool = Array.isArray(payload.images) ? payload.images : [];
+      allProducts = payload.products.map(p => {
+        const restoredImg = (typeof p.imgIdx === 'number' && p.imgIdx >= 0 && imagePool[p.imgIdx])
+          ? imagePool[p.imgIdx]
+          : (p.img || '');
+        const item = { ...p, img: restoredImg };
+        delete item.imgIdx;
+        return item;
+      });
+      if (Array.isArray(payload.regions) && payload.regions.length > 0) {
+        zoneRegions = payload.regions;
+      }
+      dbUpdatedAt = payload.updatedAt || new Date().toISOString();
+      dbSourceLabel = sourceName;
+    }
+
+    async function fetchRemoteDataJson(forceRefresh = false) {
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return null;
+        const json = await res.json();
+        return json;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function forceReloadFromGitHub() {
+      const overlay = document.getElementById('loadingOverlay');
+      const bar = document.getElementById('loadingBar');
+      const subtitle = document.getElementById('loadingSubtitle');
+      overlay.classList.remove('hidden');
+      bar.style.width = '40%';
+      subtitle.textContent = 'Mengambil data.json terbaru dari repositori GitHub...';
+
+      try {
+        const remote = await fetchRemoteDataJson(true);
+        if (!remote || !Array.isArray(remote.products) || !remote.products.length) {
+          alert('File data.json belum tersedia di server GitHub. Pastikan Anda sudah upload data.json ke repositori.');
+          return;
+        }
+        bar.style.width = '80%';
+        applyJsonPayload(remote, 'GitHub Sync');
+        await saveStateToDB();
+        initDashboardUI();
+        showToast(`Sinkronisasi GitHub berhasil (${allProducts.length.toLocaleString('id-ID')} SKU)`);
+      } finally {
+        bar.style.width = '100%';
+        setTimeout(() => overlay.classList.add('hidden'), 200);
+      }
+    }
+
+    async function handleLocalJsonFile(file) {
+      try {
+        const text = await file.text();
+        const json = JSON.parse(text);
+        applyJsonPayload(json, 'File JSON Lokal');
+        await saveStateToDB();
+        initDashboardUI();
+        showToast(`Berhasil memuat ${allProducts.length.toLocaleString('id-ID')} produk dari data.json`);
+      } catch (err) {
+        alert('Gagal membaca file JSON: ' + err.message);
+      }
     }
 
     function formatRp(num) {
@@ -1044,9 +1192,10 @@
             }
           });
           allProducts = Array.from(existingMap.values());
-          showToast(`Sync: ${updatedCount} diperbarui, ${addedCount} baru ditambahkan`);
+          showToast(`Sync: ${updatedCount} diperbarui, ${addedCount} baru ditambahkan. Klik "Export data.json" untuk publish ke GitHub.`);
         } else {
           allProducts = incomingItems;
+          showToast(`Excel dimuat (${allProducts.length.toLocaleString('id-ID')} SKU). Klik "Export data.json" untuk publish ke GitHub.`);
         }
 
         const zonaSheetName = workbook.SheetNames.find(s => s.toLowerCase().includes('zona'));
@@ -1090,6 +1239,8 @@
           }
         }
 
+        dbUpdatedAt = new Date().toISOString();
+        dbSourceLabel = 'Excel Lokal';
         bar.style.width = '95%';
         await saveStateToDB();
         initDashboardUI();
@@ -1108,8 +1259,13 @@
       document.getElementById('dashboardContainer').classList.add('flex');
 
       const withImgCount = allProducts.filter(x => x.img).length;
+      const badge = document.getElementById('syncSourceBadge');
+      badge.textContent = dbSourceLabel;
+      badge.classList.remove('hidden');
+
+      const timeStr = dbUpdatedAt ? ` • Update: ${new Date(dbUpdatedAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}` : '';
       document.getElementById('dbStatus').textContent =
-        `Database: ${allProducts.length.toLocaleString('id-ID')} SKU (${withImgCount.toLocaleString('id-ID')} Foto) • ${zoneRegions.length} Kab/Kota`;
+        `${allProducts.length.toLocaleString('id-ID')} SKU (${withImgCount.toLocaleString('id-ID')} Foto) • ${zoneRegions.length} Kab/Kota${timeStr}`;
       document.getElementById('statWilayah').textContent = zoneRegions.length.toLocaleString('id-ID');
 
       populateRabRegionSelect();
@@ -1129,7 +1285,7 @@
     function renderKabKotaSuggestions(query) {
       const dd = document.getElementById('kabKotaDropdown');
       if (!zoneRegions.length) {
-        dd.innerHTML = `<div class="p-3 text-xs text-slate-400">Data wilayah belum tersedia. Unggah Excel terlebih dahulu.</div>`;
+        dd.innerHTML = `<div class="p-3 text-xs text-slate-400">Data wilayah belum tersedia.</div>`;
         dd.classList.remove('hidden');
         return;
       }
@@ -1195,7 +1351,7 @@
 
     function openZoneLookupModal() {
       if (!zoneRegions.length) {
-        alert('Data sheet "zona kab kota" belum dimuat. Silakan unggah file Excel terlebih dahulu.');
+        alert('Data sheet "zona kab kota" belum dimuat.');
         return;
       }
       const provSel = document.getElementById('modalWilayahProvFilter');
@@ -1329,7 +1485,6 @@
       document.getElementById('btnPrevPage').disabled = currentPage <= 1;
       document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
 
-      // Grid View
       const gridEl = document.getElementById('gridView');
       gridEl.innerHTML = slice.map(p => {
         const price = p.prices[zIdx] || 0;
@@ -1371,7 +1526,6 @@
         `;
       }).join('');
 
-      // Table View
       const tbody = document.getElementById('tableBody');
       tbody.innerHTML = slice.map(p => {
         const price = p.prices[zIdx] || 0;
@@ -1707,10 +1861,12 @@
         });
       }
 
+      dbUpdatedAt = new Date().toISOString();
+      dbSourceLabel = 'Diedit Lokal';
       await saveStateToDB();
       initDashboardUI();
       closeEditorModal();
-      showToast('Perubahan produk disimpan!');
+      showToast('Perubahan disimpan! Klik "Export data.json" jika ingin update ke GitHub.');
     });
 
     async function deleteCurrentProduct() {
@@ -1719,6 +1875,8 @@
       if (!confirm(`Yakin ingin menghapus produk SKU ${origSku} dari master database?`)) return;
       allProducts = allProducts.filter(x => x.sku !== origSku);
       cart = cart.filter(c => c.sku !== origSku);
+      dbUpdatedAt = new Date().toISOString();
+      dbSourceLabel = 'Diedit Lokal';
       await saveStateToDB();
       initDashboardUI();
       closeEditorModal();
@@ -1893,7 +2051,6 @@
         `;
       }).join('');
 
-      // Grand Total row appended ONLY at the end of tbody (never repeats on every printed page)
       const totalRowHtml = `
         <tr class="bg-slate-100 font-bold text-slate-900">
           <td colspan="9" class="border border-slate-400 p-2.5 text-right uppercase">Total Jumlah Harga (Include PPN &amp; Ongkir):</td>
@@ -1963,6 +2120,18 @@
       if (e.target.files[0]) processExcelFile(e.target.files[0], 'replace');
     });
 
+    document.getElementById('jsonInputMain').addEventListener('change', (e) => {
+      if (e.target.files[0]) handleLocalJsonFile(e.target.files[0]);
+    });
+
+    document.getElementById('jsonInputSync').addEventListener('change', (e) => {
+      if (e.target.files[0]) {
+        closeSyncModal();
+        handleLocalJsonFile(e.target.files[0]);
+      }
+      e.target.value = '';
+    });
+
     document.getElementById('excelInputSync').addEventListener('change', (e) => {
       const mode = document.querySelector('input[name="syncMode"]:checked')?.value || 'merge';
       if (e.target.files[0]) processExcelFile(e.target.files[0], mode);
@@ -1975,7 +2144,10 @@
     dropzone.addEventListener('drop', (e) => {
       e.preventDefault();
       dropzone.classList.remove('bg-indigo-50/70');
-      if (e.dataTransfer.files[0]) processExcelFile(e.dataTransfer.files[0], 'replace');
+      const f = e.dataTransfer.files[0];
+      if (!f) return;
+      if (f.name.toLowerCase().endsWith('.json')) handleLocalJsonFile(f);
+      else processExcelFile(f, 'replace');
     });
 
     const kabInput = document.getElementById('kabKotaInput');
@@ -2029,17 +2201,43 @@
       renderProducts();
     });
 
+    // Startup: Check remote ./data.json on GitHub first, sync if newer than local IndexedDB
     window.addEventListener('DOMContentLoaded', async () => {
+      let localSaved = null;
       try {
-        const saved = await loadStateFromDB();
-        if (saved && saved.products && saved.products.length) {
-          allProducts = saved.products;
-          zoneRegions = saved.regions || [];
-          cart = saved.cart || [];
-          initDashboardUI();
-        }
+        localSaved = await loadStateFromDB();
       } catch (e) {
         console.warn('IndexedDB load skipped:', e);
+      }
+
+      if (localSaved && localSaved.products && localSaved.products.length) {
+        allProducts = localSaved.products;
+        zoneRegions = localSaved.regions || [];
+        cart = localSaved.cart || [];
+        dbUpdatedAt = localSaved.updatedAt || '';
+        dbSourceLabel = 'Cache Lokal';
+        initDashboardUI();
+      }
+
+      // Fetch ./data.json from GitHub Pages in background / initial load
+      const remoteData = await fetchRemoteDataJson(false);
+      if (remoteData && Array.isArray(remoteData.products) && remoteData.products.length) {
+        const hasLocal = localSaved && localSaved.products && localSaved.products.length > 0;
+        const remoteIsNewer = !hasLocal || (remoteData.updatedAt && remoteData.updatedAt !== localSaved.updatedAt);
+
+        if (remoteIsNewer) {
+          applyJsonPayload(remoteData, 'GitHub Sync');
+          await saveStateToDB();
+          initDashboardUI();
+          if (hasLocal) {
+            showToast('Database diperbarui otomatis dari server GitHub!');
+          }
+        } else {
+          dbSourceLabel = 'GitHub Sync';
+          document.getElementById('syncSourceBadge').textContent = 'GitHub Sync';
+        }
+      } else if (!localSaved || !localSaved.products || !localSaved.products.length) {
+        document.getElementById('dbStatus').textContent = 'Belum ada data.json di server • Unggah Excel lalu Export data.json';
       }
     });
   </script>
