@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Master Dagang Non Buku — Katalog, Zonasi Kab/Kota & Simulasi RAB</title>
+  <title>NSM PRODUK</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -17,10 +17,15 @@
     .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     @media print {
+      @page { size: landscape; margin: 10mm; }
       .no-print { display: none !important; }
-      body { background: #fff !important; }
-      #rabModal { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
-      #rabModal > div { max-height: none !important; box-shadow: none !important; border-radius: 0 !important; }
+      .print-only { display: inline !important; }
+      body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #rabModal { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; overflow: visible !important; }
+      #rabModal > div { max-height: none !important; max-width: none !important; width: 100% !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important; }
+      #rabTableWrap { overflow: visible !important; padding: 0 !important; }
+      #rabPrintTable thead { display: table-header-group; }
+      #rabPrintTable tr { break-inside: avoid; page-break-inside: avoid; }
     }
   </style>
 </head>
@@ -32,14 +37,13 @@
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-lg shadow">M</div>
         <div>
-          <h1 class="text-base font-bold leading-tight tracking-tight">Master Dagang Non Buku</h1>
+          <h1 class="text-base font-bold leading-tight tracking-tight">NSM PRODUK - UNITY</h1>
           <p class="text-[11px] text-slate-400" id="dbStatus">Belum ada database dimuat • Unggah file Excel untuk memulai</p>
         </div>
       </div>
 
       <!-- Searchable Kab/Kota Dropdown + Zone Selector + Actions -->
       <div class="flex flex-wrap items-center gap-2">
-        <!-- Custom Searchable Kab/Kota Picker -->
         <div class="relative" id="kabKotaWrapper">
           <div class="flex items-center bg-slate-800 border border-slate-700 focus-within:border-amber-400 rounded-lg px-2.5 py-1.5">
             <svg class="w-3.5 h-3.5 text-amber-400 mr-1.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -49,7 +53,6 @@
           <div id="kabKotaDropdown" class="hidden absolute left-0 mt-1 w-80 sm:w-96 max-h-72 overflow-y-auto custom-scroll bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 z-50 divide-y divide-slate-100"></div>
         </div>
 
-        <!-- Active Zone Dropdown -->
         <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5">
           <span class="text-xs text-slate-400 mr-1.5 font-medium">Zona Aktif:</span>
           <select id="activeZoneSelect" class="bg-transparent text-amber-400 font-bold text-xs sm:text-sm focus:outline-none cursor-pointer">
@@ -101,7 +104,7 @@
   </div>
 
   <!-- Loading Overlay -->
-  <div id="loadingOverlay" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div id="loadingOverlay" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl text-center">
       <div class="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
       <h3 class="font-bold text-slate-800 text-lg" id="loadingTitle">Memproses Master Dagangan...</h3>
@@ -571,7 +574,6 @@
           <p class="text-[11px] text-amber-300" id="rabHeaderSubtitle">Menggunakan Harga Zona 1 ("Harga Inc Ongkir")</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Kab/Kota Selector inside RAB -->
           <select id="rabKabKotaSelect" class="bg-slate-800 border border-slate-700 text-slate-200 rounded-lg px-2.5 py-1.5 text-xs max-w-[210px] focus:outline-none">
             <option value="">-- Pilih Kab/Kota (Opsional) --</option>
           </select>
@@ -608,13 +610,14 @@
         <button type="button" onclick="quickAddFromRabInput()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg">+ Tambah Item</button>
       </div>
 
-      <div class="hidden print:block px-4 pt-3 pb-1">
+      <div class="hidden print:block pb-2 mb-2 border-b border-slate-300">
         <h2 class="text-base font-bold text-slate-900">RENCANA ANGGARAN BIAYA (SIMULASI RAB)</h2>
         <p class="text-xs text-slate-700" id="rabPrintSubtitle">Zona 1</p>
       </div>
 
-      <div class="flex-1 overflow-auto custom-scroll p-4">
-        <table class="w-full border-collapse border border-slate-400 text-xs">
+      <!-- Table without <tfoot> so Grand Total prints ONLY ONCE at the very end of the last page -->
+      <div id="rabTableWrap" class="flex-1 overflow-auto custom-scroll p-4">
+        <table id="rabPrintTable" class="w-full border-collapse border border-slate-400 text-xs">
           <thead>
             <tr class="bg-slate-200 text-slate-900 font-bold text-center">
               <th class="border border-slate-400 p-2 w-10">No</th>
@@ -633,21 +636,12 @@
             </tr>
           </thead>
           <tbody id="rabTableBody"></tbody>
-          <tfoot>
-            <tr class="bg-slate-100 font-bold text-slate-900">
-              <td colspan="9" class="border border-slate-400 p-2.5 text-right uppercase">Total Jumlah Harga (Include PPN & Ongkir):</td>
-              <td class="border border-slate-400 p-2.5 text-center" id="rabTotalQty">0</td>
-              <td class="border border-slate-400 p-2.5 text-right text-slate-600 text-[11px]" id="rabZoneFooterNote">Zona 1</td>
-              <td class="border border-slate-400 p-2.5 text-right text-sm text-emerald-800 bg-emerald-50" id="rabGrandTotal">Rp 0</td>
-              <td class="border border-slate-400 p-2.5 no-print"></td>
-            </tr>
-          </tfoot>
         </table>
       </div>
 
       <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs no-print">
         <button type="button" onclick="clearCart()" class="px-3.5 py-1.5 text-rose-600 border border-rose-200 bg-white hover:bg-rose-50 rounded-lg font-semibold">Kosongkan Semua Item RAB</button>
-        <div class="text-slate-500">Kolom <strong>Qty</strong> dan <strong>"Harga Inc Ongkir"</strong> dapat diubah langsung atau otomatis mengikuti zona wilayah.</div>
+        <div class="text-slate-500">Baris Total Jumlah Harga otomatis dicetak hanya pada halaman terakhir PDF.</div>
       </div>
     </div>
   </div>
@@ -1846,20 +1840,17 @@
       const subText = `Menggunakan Harga Zona ${activeZone} ("Harga Inc Ongkir" & PPN)${regionInfo}`;
       document.getElementById('rabHeaderSubtitle').textContent = subText;
       document.getElementById('rabPrintSubtitle').textContent = subText;
-      document.getElementById('rabZoneFooterNote').textContent = `Zona ${activeZone}`;
 
       const tbody = document.getElementById('rabTableBody');
       if (!cart.length) {
         tbody.innerHTML = `<tr><td colspan="13" class="border border-slate-400 p-8 text-center text-slate-400">Belum ada produk dalam Simulasi RAB. Klik <strong>+ RAB</strong> atau <strong>+ Semua RAB</strong> pada katalog.</td></tr>`;
-        document.getElementById('rabTotalQty').textContent = '0';
-        document.getElementById('rabGrandTotal').textContent = 'Rp 0';
         return;
       }
 
       let totalQty = 0;
       let grandTotal = 0;
 
-      tbody.innerHTML = cart.map((item, idx) => {
+      const itemRowsHtml = cart.map((item, idx) => {
         const p = allProducts.find(x => x.sku === item.sku);
         if (!p) return '';
         const zonePrice = p.prices[zIdx] || 0;
@@ -1884,11 +1875,13 @@
             <td class="border border-slate-400 p-2 font-mono text-[11px]">${p.tkdn || '-'}</td>
             <td class="border border-slate-400 p-2 text-center">${p.uom || '-'}</td>
             <td class="border border-slate-400 p-1.5 text-center">
-              <input type="number" min="1" value="${item.qty}" onchange="updateRabRowQty(${idx}, this.value)" class="w-16 text-center font-bold border border-slate-300 rounded py-1 bg-white" />
+              <input type="number" min="1" value="${item.qty}" onchange="updateRabRowQty(${idx}, this.value)" class="no-print w-16 text-center font-bold border border-slate-300 rounded py-1 bg-white" />
+              <span class="hidden print-only font-bold">${item.qty.toLocaleString('id-ID')}</span>
             </td>
             <td class="border border-slate-400 p-1.5 text-right bg-amber-50/60">
-              <input type="number" min="0" value="${unitPrice}" onchange="updateRabRowPrice(${idx}, this.value)" class="w-32 text-right font-bold text-slate-800 border border-amber-300 rounded px-2 py-1 bg-white" />
-              ${item.customPrice !== null ? `<div class="text-[9px] text-amber-700 mt-0.5">Zona ${activeZone}: ${formatRp(zonePrice)}</div>` : ''}
+              <input type="number" min="0" value="${unitPrice}" onchange="updateRabRowPrice(${idx}, this.value)" class="no-print w-32 text-right font-bold text-slate-800 border border-amber-300 rounded px-2 py-1 bg-white" />
+              <span class="hidden print-only font-bold text-slate-800 whitespace-nowrap">${formatRp(unitPrice)}</span>
+              ${item.customPrice !== null ? `<div class="no-print text-[9px] text-amber-700 mt-0.5">Zona ${activeZone}: ${formatRp(zonePrice)}</div>` : ''}
             </td>
             <td class="border border-slate-400 p-2 text-right font-bold text-emerald-800 bg-emerald-50/40 whitespace-nowrap">
               ${formatRp(rowTotal)}
@@ -1900,8 +1893,18 @@
         `;
       }).join('');
 
-      document.getElementById('rabTotalQty').textContent = totalQty.toLocaleString('id-ID');
-      document.getElementById('rabGrandTotal').textContent = formatRp(grandTotal);
+      // Grand Total row appended ONLY at the end of tbody (never repeats on every printed page)
+      const totalRowHtml = `
+        <tr class="bg-slate-100 font-bold text-slate-900">
+          <td colspan="9" class="border border-slate-400 p-2.5 text-right uppercase">Total Jumlah Harga (Include PPN &amp; Ongkir):</td>
+          <td class="border border-slate-400 p-2.5 text-center">${totalQty.toLocaleString('id-ID')}</td>
+          <td class="border border-slate-400 p-2.5 text-right text-slate-600 text-[11px]">Zona ${activeZone}</td>
+          <td class="border border-slate-400 p-2.5 text-right text-sm text-emerald-800 bg-emerald-50 whitespace-nowrap">${formatRp(grandTotal)}</td>
+          <td class="border border-slate-400 p-2.5 no-print"></td>
+        </tr>
+      `;
+
+      tbody.innerHTML = itemRowsHtml + totalRowHtml;
     }
 
     function exportRabExcel() {
