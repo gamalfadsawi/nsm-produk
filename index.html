@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NSM BASE PRODUK</title>
+  <title>NSM PRODUK - UNITY</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -199,6 +199,11 @@
             </label>
 
             <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 bg-slate-50 border border-slate-300 px-2.5 py-2 rounded-lg cursor-pointer select-none">
+              <input type="checkbox" id="filterOnlyNoImage" class="rounded text-rose-600" />
+              <span>Tanpa Foto</span>
+            </label>
+
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 bg-slate-50 border border-slate-300 px-2.5 py-2 rounded-lg cursor-pointer select-none">
               <input type="checkbox" id="filterOnlyTkdn" class="rounded text-indigo-600" />
               <span>TKDN</span>
             </label>
@@ -338,8 +343,8 @@
       <div class="p-6 flex flex-col gap-4 text-xs">
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-amber-900 leading-relaxed">
           <strong>Cara agar semua HP/Laptop tim otomatis ter-update:</strong><br/>
-          1. Import/Sync file Excel atau edit produk di halaman ini.<br/>
-          2. Klik tombol <strong>Export data.json</strong> di bawah untuk mengunduh database terbaru.<br/>
+          1. Import/Sync file Excel atau edit produk & lengkapi foto.<br/>
+          2. Klik tombol <strong>Export data.json</strong> untuk mengunduh database terbaru.<br/>
           3. Upload/timpa file <code>data.json</code> ke repositori GitHub <strong>nsm-produk</strong> (sejajar dengan <code>index.html</code>).
         </div>
 
@@ -347,7 +352,7 @@
           <input type="radio" name="syncMode" value="merge" checked class="mt-0.5 text-indigo-600" />
           <div>
             <div class="font-bold text-slate-800 text-sm">Smart Sync: Update & Tambah Produk Baru</div>
-            <div class="text-slate-600 mt-0.5">Mencocokkan berdasarkan <strong>SKU</strong>: memperbarui harga/spesifikasi/gambar pada SKU yang ada, menambahkan SKU baru, dan tetap menjaga atribut custom Anda.</div>
+            <div class="text-slate-600 mt-0.5">Mencocokkan berdasarkan <strong>SKU</strong>: memperbarui harga/spesifikasi/gambar pada SKU yang ada, menambahkan SKU baru, dan tetap menjaga foto/atribut custom yang sudah Anda edit.</div>
           </div>
         </label>
 
@@ -481,9 +486,9 @@
     </div>
   </div>
 
-  <!-- MODAL 4: Product Editor -->
+  <!-- MODAL 4: Product Editor + AI Smart Image Finder -->
   <div id="editorModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeEditorModal()">
-    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[93vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="font-bold text-base" id="editorModalTitle">Edit Produk & Atribut</h3>
         <button type="button" onclick="closeEditorModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
@@ -492,19 +497,67 @@
       <form id="productEditorForm" class="p-6 overflow-y-auto custom-scroll flex flex-col gap-5 text-xs">
         <input type="hidden" id="editOriginalSku" />
 
-        <div class="flex flex-col md:flex-row gap-5">
-          <div class="w-full md:w-44 flex flex-col items-center gap-2 shrink-0">
-            <div class="w-40 h-40 bg-slate-50 border border-slate-300 rounded-xl flex items-center justify-center p-2 overflow-hidden">
+        <div class="flex flex-col lg:flex-row gap-5">
+          <!-- Left Column: Image Preview + AI Smart Image Finder -->
+          <div class="w-full lg:w-72 flex flex-col gap-2.5 shrink-0">
+            <div class="w-full h-44 bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl flex items-center justify-center p-2 overflow-hidden relative" id="pasteDropBox">
               <img id="editImgPreview" src="" class="max-h-full max-w-full object-contain" />
+              <span class="absolute bottom-1.5 right-2 text-[10px] text-slate-400 bg-white/90 px-1.5 py-0.5 rounded">Support Ctrl+V Paste</span>
             </div>
-            <label class="w-full text-center py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg cursor-pointer border border-slate-300">
-              Ganti / Upload Foto
-              <input type="file" id="editImgFile" accept="image/*" class="hidden" />
-            </label>
-            <button type="button" onclick="removeEditorImage()" class="text-[11px] text-rose-600 hover:underline">Hapus Foto</button>
+
+            <div class="grid grid-cols-2 gap-1.5">
+              <label class="text-center py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg cursor-pointer border border-slate-300">
+                Upload File
+                <input type="file" id="editImgFile" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" onclick="removeEditorImage()" class="py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold rounded-lg border border-rose-200">
+                Hapus Foto
+              </button>
+            </div>
+
+            <!-- AI Smart Image Search Panel -->
+            <div class="bg-gradient-to-br from-indigo-50 to-sky-50 border border-indigo-200 rounded-xl p-3 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-indigo-900 text-[11px] flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                  AI Pencari Gambar Produk
+                </span>
+                <button type="button" onclick="refreshAiSearchQuery()" class="text-[10px] text-indigo-600 hover:underline font-semibold" title="Racik ulang kata kunci dari Nama & Merek">Reset Query</button>
+              </div>
+
+              <input type="text" id="aiImageQueryInput" placeholder="Kata kunci produk & merek..." class="w-full px-2.5 py-1.5 text-[11px] border border-indigo-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="openTargetedImageSearch('all')" class="col-span-2 py-1.5 px-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg text-[11px] shadow-xs transition">
+                  Cari di 3 Situs (Inaproc • SIPLah • Motaro)
+                </button>
+                <button type="button" onclick="openTargetedImageSearch('inaproc')" class="py-1 px-2 bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-medium rounded-lg text-[10px]">
+                  katalog.inaproc.id
+                </button>
+                <button type="button" onclick="openTargetedImageSearch('siplah')" class="py-1 px-2 bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-medium rounded-lg text-[10px]">
+                  siplah.intanonline
+                </button>
+                <button type="button" onclick="openTargetedImageSearch('motaro')" class="py-1 px-2 bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-medium rounded-lg text-[10px]">
+                  motaro.com
+                </button>
+                <button type="button" onclick="runGeminiAiImageFinder()" class="py-1 px-2 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-lg text-[10px] transition" title="Cari langsung dengan AI Gemini Grounding">
+                  AI Auto-Match
+                </button>
+              </div>
+
+              <!-- Paste URL / Direct Image Link -->
+              <div class="flex gap-1 pt-1 border-t border-indigo-200/70">
+                <input type="text" id="directImageUrlInput" placeholder="Tempel URL gambar atau tekan Ctrl+V..." class="flex-1 min-w-0 px-2 py-1 text-[10px] border border-slate-300 rounded bg-white" />
+                <button type="button" onclick="applyDirectImageUrl()" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded text-[10px] font-semibold">Pakai</button>
+              </div>
+
+              <!-- AI Grounding Results Container -->
+              <div id="aiMatchResultsBox" class="hidden flex-col gap-1.5 pt-1 border-t border-indigo-200 max-h-40 overflow-y-auto custom-scroll"></div>
+            </div>
           </div>
 
-          <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Right Column: Product Attributes -->
+          <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 content-start">
             <div>
               <label class="font-semibold text-slate-700 block mb-1">SKU *</label>
               <input type="text" id="editSku" required class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono" />
@@ -552,12 +605,11 @@
                 <input type="text" id="editZonaJual" placeholder="Zona Jual" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg" />
               </div>
             </div>
+            <div class="sm:col-span-2 lg:col-span-3">
+              <label class="font-semibold text-slate-700 block mb-1">Spesifikasi Produk</label>
+              <textarea id="editSpek" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg"></textarea>
+            </div>
           </div>
-        </div>
-
-        <div>
-          <label class="font-semibold text-slate-700 block mb-1">Spesifikasi Produk</label>
-          <textarea id="editSpek" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg"></textarea>
         </div>
 
         <div>
@@ -712,7 +764,7 @@
       document.getElementById('toastText').textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
     function openDB() {
@@ -764,11 +816,176 @@
       });
     }
 
+    // AI Smart Query Builder & Targeted Image Search (katalog.inaproc.id, siplah.intanonline.com, motaro.com)
+    function buildSmartProductQuery(nama, merek) {
+      let cleanNama = String(nama || '').replace(/[()\/\\,;:]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const cleanMerek = String(merek || '').trim();
+      if (cleanMerek && !cleanNama.toLowerCase().includes(cleanMerek.toLowerCase())) {
+        return `${cleanNama} ${cleanMerek}`.trim();
+      }
+      return cleanNama || cleanMerek;
+    }
+
+    function refreshAiSearchQuery() {
+      const nama = document.getElementById('editNama').value;
+      const merek = document.getElementById('editMerek').value;
+      document.getElementById('aiImageQueryInput').value = buildSmartProductQuery(nama, merek);
+    }
+
+    function openTargetedImageSearch(target) {
+      const rawQ = document.getElementById('aiImageQueryInput').value.trim() ||
+        buildSmartProductQuery(document.getElementById('editNama').value, document.getElementById('editMerek').value);
+      if (!rawQ) return alert('Isi Nama Barang atau Merek terlebih dahulu.');
+
+      let siteFilter = '';
+      if (target === 'inaproc') siteFilter = 'site:katalog.inaproc.id';
+      else if (target === 'siplah') siteFilter = 'site:siplah.intanonline.com';
+      else if (target === 'motaro') siteFilter = 'site:motaro.com';
+      else siteFilter = '(site:katalog.inaproc.id OR site:siplah.intanonline.com OR site:motaro.com)';
+
+      const fullQuery = `${rawQ} ${siteFilter}`;
+      const googleImagesUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(fullQuery)}`;
+      window.open(googleImagesUrl, '_blank', 'noopener');
+      showToast('Tab pencarian dibuka! Klik kanan gambar yang cocok → Copy Image, lalu tekan Ctrl+V di modal ini.');
+    }
+
+    async function applyDirectImageUrl() {
+      const url = document.getElementById('directImageUrlInput').value.trim();
+      if (!url) return alert('Tempelkan URL gambar terlebih dahulu.');
+      if (url.startsWith('data:image/')) {
+        editorTempImg = url;
+        document.getElementById('editImgPreview').src = url;
+        document.getElementById('directImageUrlInput').value = '';
+        showToast('Gambar berhasil diterapkan!');
+        return;
+      }
+      try {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        const compressed = await compressImageBlob(blob);
+        if (compressed) {
+          editorTempImg = compressed;
+          document.getElementById('editImgPreview').src = compressed;
+          document.getElementById('directImageUrlInput').value = '';
+          showToast('Gambar dari URL berhasil dimuat & dikompresi!');
+        } else {
+          throw new Error('Format gambar tidak valid');
+        }
+      } catch (e) {
+        // Fallback: save external URL directly if CORS blocks canvas compression
+        editorTempImg = url;
+        document.getElementById('editImgPreview').src = url;
+        document.getElementById('directImageUrlInput').value = '';
+        showToast('Link gambar diterapkan (disarankan Copy Image + Ctrl+V agar tersimpan offline di data.json).');
+      }
+    }
+
+    async function runGeminiAiImageFinder() {
+      const rawQ = document.getElementById('aiImageQueryInput').value.trim();
+      if (!rawQ) return alert('Kata kunci pencarian masih kosong.');
+
+      let apiKey = localStorage.getItem('gemini_api_key_nsm') || '';
+      if (!apiKey) {
+        apiKey = prompt('Masukkan Google Gemini API Key Anda untuk pencarian AI otomatis dengan Google Search Grounding (tersimpan di browser Anda):');
+        if (!apiKey || !apiKey.trim()) return;
+        apiKey = apiKey.trim();
+        localStorage.setItem('gemini_api_key_nsm', apiKey);
+      }
+
+      const box = document.getElementById('aiMatchResultsBox');
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      box.innerHTML = `<div class="text-[11px] text-indigo-700 animate-pulse py-2">AI sedang mencari kecocokan produk di katalog.inaproc.id, siplah.intanonline.com, & motaro.com...</div>`;
+
+      try {
+        const promptText = `Cari halaman produk yang paling cocok atau mendekati untuk: "${rawQ}" khusus pada situs katalog.inaproc.id, siplah.intanonline.com, dan motaro.com. Berikan maksimal 4 hasil terbaik berupa judul produk, sumber domain, dan URL halaman atau URL gambar langsung dalam format JSON array: [{"title":"...","domain":"...","url":"...","imageUrl":"..."}]`;
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            tools: [{ google_search: {} }]
+          })
+        });
+
+        const data = await resp.json();
+        if (!resp.ok) {
+          if (resp.status === 400 || resp.status === 403) localStorage.removeItem('gemini_api_key_nsm');
+          throw new Error(data.error?.message || 'Gagal menghubungi Gemini API');
+        }
+
+        const candidate = data.candidates?.[0];
+        const groundingChunks = candidate?.groundingMetadata?.groundingChunks || [];
+        const rawText = candidate?.content?.parts?.map(p => p.text).join('\n') || '';
+
+        let results = [];
+        const jsonMatch = rawText.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          try { results = JSON.parse(jsonMatch[0]); } catch (_) {}
+        }
+
+        // Merge grounding web chunks if JSON parsing yielded fewer items
+        groundingChunks.forEach(ch => {
+          if (ch.web && ch.web.uri && !results.some(r => r.url === ch.web.uri)) {
+            results.push({
+              title: ch.web.title || 'Hasil Pencarian',
+              domain: new URL(ch.web.uri).hostname,
+              url: ch.web.uri,
+              imageUrl: ''
+            });
+          }
+        });
+
+        if (!results.length) {
+          box.innerHTML = `<div class="text-[11px] text-slate-500">Tidak ada hasil spesifik dari API. Gunakan tombol pencarian 3 situs di atas lalu Copy Image + Ctrl+V.</div>`;
+          return;
+        }
+
+        box.innerHTML = results.slice(0, 5).map(item => `
+          <div class="bg-white p-2 rounded border border-indigo-100 flex flex-col gap-1 text-[10px]">
+            <div class="font-bold text-slate-800 line-clamp-2">${item.title}</div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-indigo-600 font-medium truncate">${item.domain || ''}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                ${item.imageUrl ? `<button type="button" onclick="document.getElementById('directImageUrlInput').value='${item.imageUrl}'; applyDirectImageUrl();" class="px-1.5 py-0.5 bg-emerald-600 text-white rounded font-semibold">Pakai Foto</button>` : ''}
+                <a href="${item.url}" target="_blank" rel="noopener" class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-semibold">Buka Halaman</a>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        box.innerHTML = `<div class="text-[11px] text-rose-600">Error AI: ${err.message}</div>`;
+      }
+    }
+
+    // Global Paste Listener (Ctrl+V) when Product Editor Modal is open
+    document.addEventListener('paste', async (e) => {
+      const editorOpen = !document.getElementById('editorModal').classList.contains('hidden');
+      if (!editorOpen) return;
+
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          e.preventDefault();
+          const blob = item.getAsFile();
+          if (blob) {
+            const compressed = await compressImageBlob(blob);
+            if (compressed) {
+              editorTempImg = compressed;
+              document.getElementById('editImgPreview').src = compressed;
+              showToast('Foto dari clipboard (Ctrl+V) berhasil ditempel & dikompresi!');
+            }
+          }
+          return;
+        }
+      }
+    });
+
     // Export deduplicated compact data.json for GitHub Pages hosting
     function exportDataJson() {
       if (!allProducts.length) return alert('Database produk masih kosong.');
 
-      // Deduplicate images so repeated product images are stored only once
       const imagePool = [];
       const imgToIndex = new Map();
 
@@ -833,12 +1050,11 @@
       dbSourceLabel = sourceName;
     }
 
-    async function fetchRemoteDataJson(forceRefresh = false) {
+    async function fetchRemoteDataJson() {
       try {
         const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return null;
-        const json = await res.json();
-        return json;
+        return await res.json();
       } catch (e) {
         return null;
       }
@@ -853,7 +1069,7 @@
       subtitle.textContent = 'Mengambil data.json terbaru dari repositori GitHub...';
 
       try {
-        const remote = await fetchRemoteDataJson(true);
+        const remote = await fetchRemoteDataJson();
         if (!remote || !Array.isArray(remote.products) || !remote.products.length) {
           alert('File data.json belum tersedia di server GitHub. Pastikan Anda sudah upload data.json ke repositori.');
           return;
@@ -1425,11 +1641,13 @@
       const principal = document.getElementById('filterPrincipal').value;
       const program = document.getElementById('filterProgram').value;
       const onlyImg = document.getElementById('filterOnlyWithImage').checked;
+      const onlyNoImg = document.getElementById('filterOnlyNoImage').checked;
       const onlyTkdn = document.getElementById('filterOnlyTkdn').checked;
       const sort = document.getElementById('sortSelect').value;
 
       filteredProducts = allProducts.filter(p => {
         if (onlyImg && !p.img) return false;
+        if (onlyNoImg && p.img) return false;
         if (onlyTkdn && !p.tkdn) return false;
         if (kat && p.kat !== kat) return false;
         if (sub && p.sub !== sub) return false;
@@ -1514,7 +1732,7 @@
                     <div class="text-sm font-bold text-emerald-700">${formatRp(price)}</div>
                   </div>
                   <div class="flex items-center gap-1">
-                    <button type="button" onclick="openProductEditor('${safeSku}')" class="p-1.5 text-slate-500 hover:text-sky-600 hover:bg-sky-50 rounded-lg transition" title="Edit Produk & Atribut">
+                    <button type="button" onclick="openProductEditor('${safeSku}')" class="p-1.5 text-slate-500 hover:text-sky-600 hover:bg-sky-50 rounded-lg transition" title="Edit Produk & Cari Foto AI">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                     </button>
                     <button type="button" onclick="addToCart('${safeSku}', true)" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold rounded-lg transition">+ RAB</button>
@@ -1634,6 +1852,7 @@
     function resetFilters() {
       document.getElementById('searchInput').value = '';
       document.getElementById('filterOnlyWithImage').checked = false;
+      document.getElementById('filterOnlyNoImage').checked = false;
       document.getElementById('filterOnlyTkdn').checked = false;
       ['filterKategori', 'filterSubKategori', 'filterMerek', 'filterSuplier', 'filterPrincipal', 'filterProgram'].forEach(id => {
         document.getElementById(id).value = '';
@@ -1731,6 +1950,13 @@
       document.getElementById('editJenjang').value = isEdit ? p.jenjang : '';
       document.getElementById('editZonaJual').value = isEdit ? p.zonaJual : '';
       document.getElementById('editSpek').value = isEdit ? p.spek : '';
+
+      // Populate AI Smart Image Finder Query
+      document.getElementById('aiImageQueryInput').value = isEdit ? buildSmartProductQuery(p.nama, p.merek) : '';
+      document.getElementById('directImageUrlInput').value = '';
+      const aiBox = document.getElementById('aiMatchResultsBox');
+      aiBox.innerHTML = '';
+      aiBox.classList.add('hidden');
 
       editorTempImg = isEdit ? (p.img || '') : '';
       document.getElementById('editImgPreview').src = editorTempImg || PLACEHOLDER_IMG;
@@ -2191,7 +2417,7 @@
     });
 
     document.getElementById('searchInput').addEventListener('input', applyFilters);
-    ['filterKategori', 'filterSubKategori', 'filterMerek', 'filterSuplier', 'filterPrincipal', 'filterProgram', 'filterOnlyWithImage', 'filterOnlyTkdn', 'sortSelect'].forEach(id => {
+    ['filterKategori', 'filterSubKategori', 'filterMerek', 'filterSuplier', 'filterPrincipal', 'filterProgram', 'filterOnlyWithImage', 'filterOnlyNoImage', 'filterOnlyTkdn', 'sortSelect'].forEach(id => {
       document.getElementById(id).addEventListener('change', applyFilters);
     });
 
@@ -2219,8 +2445,7 @@
         initDashboardUI();
       }
 
-      // Fetch ./data.json from GitHub Pages in background / initial load
-      const remoteData = await fetchRemoteDataJson(false);
+      const remoteData = await fetchRemoteDataJson();
       if (remoteData && Array.isArray(remoteData.products) && remoteData.products.length) {
         const hasLocal = localSaved && localSaved.products && localSaved.products.length > 0;
         const remoteIsNewer = !hasLocal || (remoteData.updatedAt && remoteData.updatedAt !== localSaved.updatedAt);
